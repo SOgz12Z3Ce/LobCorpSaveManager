@@ -1,5 +1,8 @@
-use crate::serde::{de::log::Log, raw::id::Id};
+#[cfg(feature = "log")]
+use crate::serde::de::log::Log;
+use crate::serde::raw::id::Id;
 
+#[allow(unused)] // TODO: It will be used someday.
 #[derive(Debug)]
 pub enum Value {
     Int(i32),
@@ -18,6 +21,7 @@ impl From<Id> for Value {
     }
 }
 
+#[cfg(feature = "log")]
 impl Log for Value {
     fn to_bytes(&self) -> Vec<u8> {
         match self {

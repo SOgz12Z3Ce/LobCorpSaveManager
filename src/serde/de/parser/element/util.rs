@@ -12,7 +12,7 @@ use crate::serde::{
         element::kind::ElementKind,
         field::FieldKind,
         id::Id,
-        leb128_str::Leb128Str,
+        leb128_string::Leb128String,
         ty::{
             class::{Class, PrimitiveClass},
             value::Value,
@@ -197,7 +197,7 @@ wrapper!(primitive_class_wrapper: primitive_class_parser -> Class);
 wrapper!(runtime_class_wrapper: runtime_class_parser -> Class);
 wrapper!(count_wrapper: count_parser -> Count);
 wrapper!(int_wrapper: int_parser -> Value);
-wrapper!(leb128_str_wrapper: leb128_str_parser -> Leb128Str<'b>);
+wrapper!(leb128_string_wrapper: leb128_string_parser -> Leb128String);
 
 element_kind_wrapper!(leading_element_kind_parser("kind": "Element kind. Every element is leaded with this tag."));
 element_kind_wrapper!(field_element_kind_parser("kind": "Runtime type kind of runtime object field."));
@@ -206,7 +206,7 @@ runtime_class_wrapper!(runtime_object_class_parser("class": "Runtime object clas
 runtime_class_wrapper!(field_runtime_class_parser("class": "Runtime object field class. This is a runtime class. LEB128 encoded C# type full name."));
 count_wrapper!(field_count_parser("field_count": "Runtime object field count."));
 int_wrapper!(int_field_parser("field_value": "Runtime object int field value."));
-leb128_str_wrapper!(field_name_parser("field_name": "Runtime object field name. LEB128 encoded string."));
+leb128_string_wrapper!(field_name_parser("field_name": "Runtime object field name. LEB128 encoded string."));
 
 fn element_kind_parser(input: &mut Stream) -> winnow::Result<ElementKind> {
     u8.parse_next(input)?
@@ -220,7 +220,7 @@ fn primitive_class_parser(input: &mut Stream) -> winnow::Result<Class> {
 }
 
 fn runtime_class_parser(input: &mut Stream) -> winnow::Result<Class> {
-    let name = leb128_str_parser.parse_next(input)?;
+    let name = leb128_string_parser.parse_next(input)?;
     Class::runtime(name).map_err(|error| ContextError::from_external_error(input, error))
 }
 
@@ -237,7 +237,7 @@ fn count_parser(input: &mut Stream) -> winnow::Result<Count> {
     }
 }
 
-fn leb128_str_parser<'b>(input: &mut Stream<'b>) -> winnow::Result<Leb128Str<'b>> {
+fn leb128_string_parser(input: &mut Stream) -> winnow::Result<Leb128String> {
     let length = {
         let mut buffer = 0u64;
         let mut shift = 0usize;

@@ -22,6 +22,12 @@ impl TryFrom<u32> for Id {
     }
 }
 
+impl From<Id> for u32 {
+    fn from(value: Id) -> Self {
+        value.0
+    }
+}
+
 #[cfg(feature = "log")]
 impl Log for Id {
     fn to_bytes(&self) -> Vec<u8> {

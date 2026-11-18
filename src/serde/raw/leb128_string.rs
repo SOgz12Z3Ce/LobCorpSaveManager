@@ -1,40 +1,14 @@
 #[cfg(feature = "log")]
 use crate::serde::de::log::Log;
 
-#[derive(Debug, PartialEq, Eq, Clone, Copy)]
-pub(crate) struct Leb128Str<'a>(&'a str);
-
-impl<'a> From<&'a str> for Leb128Str<'a> {
-    fn from(value: &'a str) -> Self {
-        Self(value)
-    }
-}
-
-impl<'a> From<Leb128Str<'a>> for &'a str {
-    fn from(value: Leb128Str<'a>) -> Self {
-        value.0
-    }
-}
-
-impl<'a> ToString for Leb128Str<'a> {
-    fn to_string(&self) -> String {
-        self.0.to_owned()
-    }
-}
-
-#[cfg(feature = "log")]
-impl<'a> Log for Leb128Str<'a> {
-    fn to_bytes(&self) -> Vec<u8> {
-        encode_leb128(self.0.to_owned())
-    }
-
-    fn to_log(&self) -> String {
-        self.0.to_owned()
-    }
-}
-
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Leb128String(String);
+
+impl From<&str> for Leb128String {
+    fn from(value: &str) -> Self {
+        Self(value.to_owned())
+    }
+}
 
 impl From<String> for Leb128String {
     fn from(value: String) -> Self {
@@ -51,7 +25,7 @@ impl From<Leb128String> for String {
 #[cfg(feature = "log")]
 impl Log for Leb128String {
     fn to_bytes(&self) -> Vec<u8> {
-        self.0.clone().into_bytes()
+        encode_leb128(self.0.clone())
     }
 
     fn to_log(&self) -> String {

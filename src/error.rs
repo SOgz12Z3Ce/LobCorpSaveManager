@@ -3,10 +3,6 @@ use winnow::error::{ContextError, ParseError};
 
 #[derive(Debug, Error)]
 pub(crate) enum Error {
-    #[error("method has not been implemented")]
-    #[allow(dead_code)]
-    NotImplemented,
-
     #[error("parse failed at '{offset}': '{message}'")]
     Parse {
         message: ContextError,
@@ -21,7 +17,7 @@ pub(crate) enum Error {
 
     #[error("id '{0}' is invalid")]
     InvalidID(u32),
-    
+
     #[error("primitive class '{0}' is invalid")]
     InvalidPrimitiveClass(u8),
 
@@ -30,9 +26,12 @@ pub(crate) enum Error {
 
     #[error("count '{0}' is invalid")]
     InvalidCount(i32),
-    
+
     #[error("field kind '{0}' is invalid")]
     InvalidFieldKind(u8),
+
+    #[error("duplicated id '{0}' when registering field infomation")]
+    DuplicatedID(u32),
 }
 
 impl<I> From<ParseError<I, ContextError>> for Error {

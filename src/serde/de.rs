@@ -12,7 +12,7 @@ use crate::{
     error::Error,
     serde::{
         de::parser::parser,
-        raw::{File, element::field::FieldMeta, id::Id},
+        raw::{File, element::field::FieldInfo, id::Id},
     },
 };
 
@@ -20,10 +20,19 @@ use crate::{
 struct State {
     #[cfg(feature = "log")]
     log_engine: LogEngine,
-    metadata: HashMap<Id, FieldMeta>,
+    metadata: HashMap<Id, FieldInfo>,
 }
 
 type Stream<'a> = Stateful<&'a [u8], State>;
+
+impl State {
+    fn register(&mut self, id: Id, field_info: FieldInfo) -> Result<(), Error> {
+        if self.metadata.insert(id, field_info).is_some() {
+            return Err(Error::DuplicatedID(id.into()));
+        }
+        Ok(())
+    }
+}
 
 pub(crate) fn parse(content: &[u8]) -> Result<File, Error> {
     let input_len = content.len();

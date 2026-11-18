@@ -2,9 +2,10 @@ use strum_macros::Display;
 
 #[cfg(feature = "log")]
 use crate::serde::de::log::Log;
-use crate::{error::Error, serde::raw::leb128_str::Leb128Str};
+use crate::{error::Error, serde::raw::leb128_string::Leb128String};
 
 // C# class.
+#[allow(unused)] // TODO: It will be used someday.
 #[derive(Debug, Clone, Copy)]
 pub(crate) enum Class {
     Primitive(PrimitiveClass),
@@ -17,9 +18,9 @@ impl Class {
         Ok(Self::Primitive(class))
     }
 
-    pub(crate) fn runtime(name: Leb128Str) -> Result<Self, Error> {
-        let class = RuntimeClass::try_from_full_name(name)
-            .map_err(|_| Error::InvalidRuntimeClass(name.to_string()))?;
+    pub(crate) fn runtime(name: Leb128String) -> Result<Self, Error> {
+        let class = RuntimeClass::try_from_full_name(&name)
+            .map_err(|_| Error::InvalidRuntimeClass(name.into()))?;
         Ok(Self::Runtime(class))
     }
 }
@@ -181,7 +182,7 @@ impl RuntimeClass {
         Self::StringObjectKeyValuePair,
     ];
 
-    fn full_name(&self) -> Leb128Str<'static> {
+    fn full_name(&self) -> Leb128String {
         let name = match self {
             Self::Dictinoary => {
                 "System.Collections.Generic.Dictionary`2[[System.String, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089],[System.Object, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
@@ -196,16 +197,16 @@ impl RuntimeClass {
                 "System.Collections.Generic.KeyValuePair`2[[System.String, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089],[System.Object, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]][]"
             }
         };
-        Leb128Str::from(name)
+        Leb128String::from(name)
     }
 
-    fn try_from_full_name(full_name: Leb128Str) -> Result<Self, Error> {
+    fn try_from_full_name(full_name: &Leb128String) -> Result<Self, Error> {
         for class in Self::ALL {
-            if class.full_name() == full_name {
+            if class.full_name() == *full_name {
                 return Ok(class);
             }
         }
-        Err(Error::InvalidRuntimeClass(full_name.to_string()))
+        Err(Error::InvalidRuntimeClass(full_name.clone().into()))
     }
 }
 
