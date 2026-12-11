@@ -12,11 +12,7 @@ use crate::serde::{
         element::kind::ElementKind,
         id::Id,
         leb128_string::Leb128String,
-        ty::{
-            TypeKind,
-            class::{Class, PrimitiveClass},
-            value::Value,
-        },
+        ty::{TypeKind, class::Class, value::Value},
     },
 };
 
@@ -35,148 +31,65 @@ pub(crate) fn id_parser(input: &mut Stream) -> winnow::Result<Id> {
     )
 }
 
-pub(crate) fn field_kind_parser(input: &mut Stream) -> winnow::Result<TypeKind> {
-    let mut input = parser::prologue(input, "field_kind");
-
-    parser::explain(
-        &mut input,
-        move |input| {
-            u8.parse_next(input)?
-                .try_into()
-                .map_err(|error| ContextError::from_external_error(input, error))
-        },
-        "Runtime object field kind.",
-    )
-}
-
-pub(crate) fn class_parser_of<'b>(kind: TypeKind) -> impl Parser<Stream<'b>, Class, ContextError> {
-    match kind {
-        TypeKind::PrimitiveType => field_primitive_class_parser,
-        TypeKind::RuntimeType => field_runtime_class_parser,
-        TypeKind::String
-        | TypeKind::ObjectType
-        | TypeKind::GenericType
-        | TypeKind::ArrayOfObject
-        | TypeKind::ArrayOfString
-        | TypeKind::ArrayOfPrimitiveType => {
-            unimplemented!("this field kind was considered to be non-existent in saves")
-        }
-    }
-}
-
-pub(crate) fn value_parser_of<'b>(class: Class) -> impl Parser<Stream<'b>, Value, ContextError> {
-    match class {
-        Class::Primitive(primitive_class) => match primitive_class {
-            PrimitiveClass::Bool => todo!(),
-            PrimitiveClass::Byte => todo!(),
-            PrimitiveClass::Char => todo!(),
-            PrimitiveClass::Decimal => todo!(),
-            PrimitiveClass::Double => todo!(),
-            PrimitiveClass::Short => todo!(),
-            PrimitiveClass::Int => int_field_parser,
-            PrimitiveClass::Long => todo!(),
-            PrimitiveClass::SByte => todo!(),
-            PrimitiveClass::Float => todo!(),
-            PrimitiveClass::TimeSpan => todo!(),
-            PrimitiveClass::DateTime => todo!(),
-            PrimitiveClass::UShort => todo!(),
-            PrimitiveClass::UInt => todo!(),
-            PrimitiveClass::ULong => todo!(),
-            PrimitiveClass::Null => todo!(),
-            PrimitiveClass::String => todo!(),
-        },
-        Class::Runtime(_) => runtime_field_parser,
-    }
-}
-
-fn runtime_field_parser(input: &mut Stream) -> winnow::Result<Value> {
-    let mut input = parser::prologue(input, "field_value");
-
-    let kind = field_element_kind_parser.parse_next(&mut input)?;
-    match kind {
-        ElementKind::ObjectReference => id_parser.parse_next(&mut input).map(Into::into),
-        ElementKind::Header
-        | ElementKind::RefTypeObject
-        | ElementKind::UntypedRuntimeObject
-        | ElementKind::UntypedExternalObject
-        | ElementKind::RuntimeObject
-        | ElementKind::ExternalObject
-        | ElementKind::String
-        | ElementKind::GenericArray
-        | ElementKind::BoxedPrimitiveTypeValue
-        | ElementKind::NullValue
-        | ElementKind::End
-        | ElementKind::Assembly
-        | ElementKind::ArrayFiller8b
-        | ElementKind::ArrayFiller32b
-        | ElementKind::ArrayOfPrimitiveType
-        | ElementKind::ArrayOfObject
-        | ElementKind::ArrayOfString
-        | ElementKind::Method
-        | ElementKind::Unknown4
-        | ElementKind::Unknown5
-        | ElementKind::MethodCall
-        | ElementKind::MethodResponse => {
-            unimplemented!("this runtime field kind was considered to be non-existent in saves")
-        }
-    }
-}
-
 macro_rules! wrapper {
     ($name:ident: $parser:ident -> $result:ty) => {
         macro_rules! $name {
             ($func:ident($stage:literal: $explaination:literal)) => {
-                pub(crate) fn $func<'a, 'b>(input: &'a mut Stream<'b>) -> winnow::Result<$result> {
-                    let mut input = parser::prologue(input, $stage);
+                fn $func<'a, 'b>(
+                    input: &'a mut crate::serde::de::Stream<'b>,
+                ) -> winnow::Result<$result> {
+                    let mut input = crate::serde::de::parser::prologue(input, $stage);
 
-                    parser::explain(
+                    crate::serde::de::parser::explain(
                         &mut input,
-                        move |input| $parser.parse_next(input),
+                        move |input| {
+                            crate::serde::de::parser::element::util::$parser.parse_next(input)
+                        },
                         $explaination,
                     )
                 }
             };
         }
+
+        pub(crate) use $name;
     };
 }
 
 wrapper!(element_kind_wrapper: element_kind_parser -> ElementKind);
+wrapper!(type_kind_wrapper: type_kind_parser -> TypeKind);
 wrapper!(primitive_class_wrapper: primitive_class_parser -> Class);
 wrapper!(runtime_class_wrapper: runtime_class_parser -> Class);
 wrapper!(count_wrapper: count_parser -> Count);
 wrapper!(int_wrapper: int_parser -> Value);
 wrapper!(leb128_string_wrapper: leb128_string_parser -> Leb128String);
 
-element_kind_wrapper!(leading_element_kind_parser("kind": "Element kind. Every element is leaded with this tag."));
-element_kind_wrapper!(field_element_kind_parser("kind": "Runtime type kind of runtime object field."));
-primitive_class_wrapper!(field_primitive_class_parser("field_class": "Runtime object field class. This is a primitive class."));
-runtime_class_wrapper!(runtime_object_class_parser("class": "Runtime object class. LEB128 encoded C# type full name."));
-runtime_class_wrapper!(field_runtime_class_parser("class": "Runtime object field class. This is a runtime class. LEB128 encoded C# type full name."));
-count_wrapper!(field_count_parser("field_count": "Runtime object field count."));
-int_wrapper!(int_field_parser("field_value": "Runtime object int field value."));
-leb128_string_wrapper!(field_name_parser("field_name": "Runtime object field name. LEB128 encoded string."));
-
-fn element_kind_parser(input: &mut Stream) -> winnow::Result<ElementKind> {
+pub(crate) fn element_kind_parser(input: &mut Stream) -> winnow::Result<ElementKind> {
     u8.parse_next(input)?
         .try_into()
         .map_err(|error| ContextError::from_external_error(input, error))
 }
 
-fn primitive_class_parser(input: &mut Stream) -> winnow::Result<Class> {
+pub(crate) fn type_kind_parser(input: &mut Stream) -> winnow::Result<TypeKind> {
+    u8.parse_next(input)?
+        .try_into()
+        .map_err(|error| ContextError::from_external_error(input, error))
+}
+
+pub(crate) fn primitive_class_parser(input: &mut Stream) -> winnow::Result<Class> {
     let code = u8.parse_next(input)?;
     Class::primitive(code).map_err(|error| ContextError::from_external_error(input, error))
 }
 
-fn runtime_class_parser(input: &mut Stream) -> winnow::Result<Class> {
+pub(crate) fn runtime_class_parser(input: &mut Stream) -> winnow::Result<Class> {
     let name = leb128_string_parser.parse_next(input)?;
     Class::runtime(name).map_err(|error| ContextError::from_external_error(input, error))
 }
 
-fn int_parser(input: &mut Stream) -> winnow::Result<Value> {
+pub(crate) fn int_parser(input: &mut Stream) -> winnow::Result<Value> {
     Ok(le_i32.parse_next(input)?.into())
 }
 
-fn count_parser(input: &mut Stream) -> winnow::Result<Count> {
+pub(crate) fn count_parser(input: &mut Stream) -> winnow::Result<Count> {
     let count = le_i32.parse_next(input)?;
     if count < 0 {
         Err(ContextError::from_input(input))
@@ -185,7 +98,7 @@ fn count_parser(input: &mut Stream) -> winnow::Result<Count> {
     }
 }
 
-fn leb128_string_parser(input: &mut Stream) -> winnow::Result<Leb128String> {
+pub(crate) fn leb128_string_parser(input: &mut Stream) -> winnow::Result<Leb128String> {
     let length = {
         let mut buffer = 0u64;
         let mut shift = 0usize;
