@@ -28,69 +28,29 @@ use crate::serde::{
 
 pub(crate) fn element_parser(input: &mut Stream) -> winnow::Result<Element> {
     match leading_element_kind_parser.parse_next(input)? {
-        ElementKind::Header => {
-            unimplemented!("this element kind was considered to be non-existent in saves")
-        }
-        ElementKind::RefTypeObject => {
-            unimplemented!("this element kind was considered to be non-existent in saves")
-        }
-        ElementKind::UntypedRuntimeObject => {
-            unimplemented!("this element kind was considered to be non-existent in saves")
-        }
-        ElementKind::UntypedExternalObject => {
-            unimplemented!("this element kind was considered to be non-existent in saves")
-        }
         ElementKind::RuntimeObject => runtime_object_parser.parse_next(input),
-        ElementKind::ExternalObject => {
-            unimplemented!("this element kind was considered to be non-existent in saves")
-        }
-        ElementKind::String => {
-            unimplemented!("this element kind was considered to be non-existent in saves")
-        }
-        ElementKind::GenericArray => {
-            unimplemented!("this element kind was considered to be non-existent in saves")
-        }
-        ElementKind::BoxedPrimitiveTypeValue => {
-            unimplemented!("this element kind was considered to be non-existent in saves")
-        }
-        ElementKind::ObjectReference => {
-            unimplemented!("this element kind was considered to be non-existent in saves")
-        }
-        ElementKind::NullValue => {
-            unimplemented!("this element kind was considered to be non-existent in saves")
-        }
         ElementKind::End => Ok(Element::End),
-        ElementKind::Assembly => {
-            unimplemented!("this element kind was considered to be non-existent in saves")
-        }
-        ElementKind::ArrayFiller8b => {
-            unimplemented!("this element kind was considered to be non-existent in saves")
-        }
-        ElementKind::ArrayFiller32b => {
-            unimplemented!("this element kind was considered to be non-existent in saves")
-        }
-        ElementKind::ArrayOfPrimitiveType => {
-            unimplemented!("this element kind was considered to be non-existent in saves")
-        }
-        ElementKind::ArrayOfObject => {
-            unimplemented!("this element kind was considered to be non-existent in saves")
-        }
-        ElementKind::ArrayOfString => {
-            unimplemented!("this element kind was considered to be non-existent in saves")
-        }
-        ElementKind::Method => {
-            unimplemented!("this element kind was considered to be non-existent in saves")
-        }
-        ElementKind::Unknown4 => {
-            unimplemented!("this element kind was considered to be non-existent in saves")
-        }
-        ElementKind::Unknown5 => {
-            unimplemented!("this element kind was considered to be non-existent in saves")
-        }
-        ElementKind::MethodCall => {
-            unimplemented!("this element kind was considered to be non-existent in saves")
-        }
-        ElementKind::MethodResponse => {
+        ElementKind::Header
+        | ElementKind::RefTypeObject
+        | ElementKind::UntypedRuntimeObject
+        | ElementKind::UntypedExternalObject
+        | ElementKind::ExternalObject
+        | ElementKind::String
+        | ElementKind::GenericArray
+        | ElementKind::BoxedPrimitiveTypeValue
+        | ElementKind::ObjectReference
+        | ElementKind::NullValue
+        | ElementKind::Assembly
+        | ElementKind::ArrayFiller8b
+        | ElementKind::ArrayFiller32b
+        | ElementKind::ArrayOfPrimitiveType
+        | ElementKind::ArrayOfObject
+        | ElementKind::ArrayOfString
+        | ElementKind::Method
+        | ElementKind::Unknown4
+        | ElementKind::Unknown5
+        | ElementKind::MethodCall
+        | ElementKind::MethodResponse => {
             unimplemented!("this element kind was considered to be non-existent in saves")
         }
     }

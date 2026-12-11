@@ -52,23 +52,13 @@ pub(crate) fn field_kind_parser(input: &mut Stream) -> winnow::Result<FieldKind>
 pub(crate) fn class_parser_of<'b>(kind: FieldKind) -> impl Parser<Stream<'b>, Class, ContextError> {
     match kind {
         FieldKind::PrimitiveType => field_primitive_class_parser,
-        FieldKind::String => {
-            unimplemented!("this field kind was considered to be non-existent in saves")
-        }
-        FieldKind::ObjectType => {
-            unimplemented!("this field kind was considered to be non-existent in saves")
-        }
         FieldKind::RuntimeType => field_runtime_class_parser,
-        FieldKind::GenericType => {
-            unimplemented!("this field kind was considered to be non-existent in saves")
-        }
-        FieldKind::ArrayOfObject => {
-            unimplemented!("this field kind was considered to be non-existent in saves")
-        }
-        FieldKind::ArrayOfString => {
-            unimplemented!("this field kind was considered to be non-existent in saves")
-        }
-        FieldKind::ArrayOfPrimitiveType => {
+        FieldKind::String
+        | FieldKind::ObjectType
+        | FieldKind::GenericType
+        | FieldKind::ArrayOfObject
+        | FieldKind::ArrayOfString
+        | FieldKind::ArrayOfPrimitiveType => {
             unimplemented!("this field kind was considered to be non-existent in saves")
         }
     }
@@ -104,71 +94,29 @@ fn runtime_field_parser(input: &mut Stream) -> winnow::Result<Value> {
 
     let kind = field_element_kind_parser.parse_next(&mut input)?;
     match kind {
-        ElementKind::Header => {
-            unimplemented!("this runtime field kind was considered to be non-existent in saves")
-        }
-        ElementKind::RefTypeObject => {
-            unimplemented!("this runtime field kind was considered to be non-existent in saves")
-        }
-        ElementKind::UntypedRuntimeObject => {
-            unimplemented!("this runtime field kind was considered to be non-existent in saves")
-        }
-        ElementKind::UntypedExternalObject => {
-            unimplemented!("this runtime field kind was considered to be non-existent in saves")
-        }
-        ElementKind::RuntimeObject => {
-            unimplemented!("this runtime field kind was considered to be non-existent in saves")
-        }
-        ElementKind::ExternalObject => {
-            unimplemented!("this runtime field kind was considered to be non-existent in saves")
-        }
-        ElementKind::String => {
-            unimplemented!("this runtime field kind was considered to be non-existent in saves")
-        }
-        ElementKind::GenericArray => {
-            unimplemented!("this runtime field kind was considered to be non-existent in saves")
-        }
-        ElementKind::BoxedPrimitiveTypeValue => {
-            unimplemented!("this runtime field kind was considered to be non-existent in saves")
-        }
         ElementKind::ObjectReference => id_parser.parse_next(&mut input).map(Into::into),
-        ElementKind::NullValue => {
-            unimplemented!("this runtime field kind was considered to be non-existent in saves")
-        }
-        ElementKind::End => {
-            unimplemented!("this runtime field kind was considered to be non-existent in saves")
-        }
-        ElementKind::Assembly => {
-            unimplemented!("this runtime field kind was considered to be non-existent in saves")
-        }
-        ElementKind::ArrayFiller8b => {
-            unimplemented!("this runtime field kind was considered to be non-existent in saves")
-        }
-        ElementKind::ArrayFiller32b => {
-            unimplemented!("this runtime field kind was considered to be non-existent in saves")
-        }
-        ElementKind::ArrayOfPrimitiveType => {
-            unimplemented!("this runtime field kind was considered to be non-existent in saves")
-        }
-        ElementKind::ArrayOfObject => {
-            unimplemented!("this runtime field kind was considered to be non-existent in saves")
-        }
-        ElementKind::ArrayOfString => {
-            unimplemented!("this runtime field kind was considered to be non-existent in saves")
-        }
-        ElementKind::Method => {
-            unimplemented!("this runtime field kind was considered to be non-existent in saves")
-        }
-        ElementKind::Unknown4 => {
-            unimplemented!("this runtime field kind was considered to be non-existent in saves")
-        }
-        ElementKind::Unknown5 => {
-            unimplemented!("this runtime field kind was considered to be non-existent in saves")
-        }
-        ElementKind::MethodCall => {
-            unimplemented!("this runtime field kind was considered to be non-existent in saves")
-        }
-        ElementKind::MethodResponse => {
+        ElementKind::Header
+        | ElementKind::RefTypeObject
+        | ElementKind::UntypedRuntimeObject
+        | ElementKind::UntypedExternalObject
+        | ElementKind::RuntimeObject
+        | ElementKind::ExternalObject
+        | ElementKind::String
+        | ElementKind::GenericArray
+        | ElementKind::BoxedPrimitiveTypeValue
+        | ElementKind::NullValue
+        | ElementKind::End
+        | ElementKind::Assembly
+        | ElementKind::ArrayFiller8b
+        | ElementKind::ArrayFiller32b
+        | ElementKind::ArrayOfPrimitiveType
+        | ElementKind::ArrayOfObject
+        | ElementKind::ArrayOfString
+        | ElementKind::Method
+        | ElementKind::Unknown4
+        | ElementKind::Unknown5
+        | ElementKind::MethodCall
+        | ElementKind::MethodResponse => {
             unimplemented!("this runtime field kind was considered to be non-existent in saves")
         }
     }
