@@ -10,10 +10,10 @@ use crate::serde::{
     raw::{
         count::Count,
         element::kind::ElementKind,
-        field::FieldKind,
         id::Id,
         leb128_string::Leb128String,
         ty::{
+            TypeKind,
             class::{Class, PrimitiveClass},
             value::Value,
         },
@@ -35,7 +35,7 @@ pub(crate) fn id_parser(input: &mut Stream) -> winnow::Result<Id> {
     )
 }
 
-pub(crate) fn field_kind_parser(input: &mut Stream) -> winnow::Result<FieldKind> {
+pub(crate) fn field_kind_parser(input: &mut Stream) -> winnow::Result<TypeKind> {
     let mut input = parser::prologue(input, "field_kind");
 
     parser::explain(
@@ -49,16 +49,16 @@ pub(crate) fn field_kind_parser(input: &mut Stream) -> winnow::Result<FieldKind>
     )
 }
 
-pub(crate) fn class_parser_of<'b>(kind: FieldKind) -> impl Parser<Stream<'b>, Class, ContextError> {
+pub(crate) fn class_parser_of<'b>(kind: TypeKind) -> impl Parser<Stream<'b>, Class, ContextError> {
     match kind {
-        FieldKind::PrimitiveType => field_primitive_class_parser,
-        FieldKind::RuntimeType => field_runtime_class_parser,
-        FieldKind::String
-        | FieldKind::ObjectType
-        | FieldKind::GenericType
-        | FieldKind::ArrayOfObject
-        | FieldKind::ArrayOfString
-        | FieldKind::ArrayOfPrimitiveType => {
+        TypeKind::PrimitiveType => field_primitive_class_parser,
+        TypeKind::RuntimeType => field_runtime_class_parser,
+        TypeKind::String
+        | TypeKind::ObjectType
+        | TypeKind::GenericType
+        | TypeKind::ArrayOfObject
+        | TypeKind::ArrayOfString
+        | TypeKind::ArrayOfPrimitiveType => {
             unimplemented!("this field kind was considered to be non-existent in saves")
         }
     }

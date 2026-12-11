@@ -20,9 +20,8 @@ use crate::serde::{
     },
     raw::{
         element::{Element, Field, FieldMeta, field::FieldInfo, kind::ElementKind},
-        field::FieldKind,
         leb128_string::Leb128String,
-        ty::{class::Class, value::Value},
+        ty::{TypeKind, class::Class, value::Value},
     },
 };
 
@@ -65,7 +64,7 @@ fn runtime_object_parser(input: &mut Stream) -> winnow::Result<Element> {
     // Fields
     let count = usize::from(field_count_parser.parse_next(&mut input)?);
     let names: Vec<Leb128String> = repeat(count, field_name_parser).parse_next(&mut input)?;
-    let kinds: Vec<FieldKind> = repeat(count, field_kind_parser).parse_next(&mut input)?;
+    let kinds: Vec<TypeKind> = repeat(count, field_kind_parser).parse_next(&mut input)?;
     let classes: Vec<Class> = kinds
         .iter()
         .map(|kind| class_parser_of(*kind).parse_next(&mut input))

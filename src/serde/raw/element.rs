@@ -1,8 +1,7 @@
 use crate::serde::raw::{
-    field::FieldKind,
     id::Id,
     leb128_string::Leb128String,
-    ty::{class::Class, value::Value},
+    ty::{TypeKind, class::Class, value::Value},
 };
 
 pub(crate) mod field;
@@ -44,12 +43,12 @@ pub(crate) enum Element {
 #[derive(Debug, Clone)]
 pub(crate) struct FieldMeta {
     name: Leb128String,
-    kind: FieldKind,
+    kind: TypeKind,
     class: Class,
 }
 
 impl FieldMeta {
-    pub(crate) fn new(name: Leb128String, kind: FieldKind, class: Class) -> Self {
+    pub(crate) fn new(name: Leb128String, kind: TypeKind, class: Class) -> Self {
         Self { name, kind, class }
     }
 }
