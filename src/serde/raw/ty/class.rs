@@ -178,7 +178,8 @@ pub(crate) enum RuntimeClass {
 }
 
 impl RuntimeClass {
-    const ALL: [Self; 4] = [
+    const ALL: [Self; 5] = [
+        Self::Object,
         Self::StringObjectDictinoary,
         Self::StringGenericEqualityComparer,
         Self::StringObjectKeyValuePairArray,
