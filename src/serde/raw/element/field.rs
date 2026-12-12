@@ -2,7 +2,7 @@ use crate::serde::raw::element::FieldMeta;
 
 #[allow(unused)] // TODO: It will be used someday.
 #[derive(Debug)]
-pub(crate) struct FieldInfo(Vec<FieldMeta>);
+pub(crate) struct FieldInfo(pub(crate) Vec<FieldMeta>);
 
 impl FieldInfo {
     pub(crate) fn new(field_metas: Vec<FieldMeta>) -> Self {

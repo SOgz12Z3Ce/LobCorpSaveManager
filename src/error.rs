@@ -3,6 +3,9 @@ use winnow::error::{ContextError, ParseError};
 
 #[derive(Debug, Error)]
 pub(crate) enum Error {
+    #[error("feature not implemented: {message}")]
+    NotImplemented { message: String },
+
     #[error("parse failed at '{offset}': '{message}'")]
     Parse {
         message: ContextError,
@@ -32,6 +35,9 @@ pub(crate) enum Error {
 
     #[error("duplicated id '{0}' when registering field infomation")]
     DuplicatedID(u32),
+
+    #[error("field information for id '{0}' not found")]
+    IDNotFound(u32),
 }
 
 impl<I> From<ParseError<I, ContextError>> for Error {

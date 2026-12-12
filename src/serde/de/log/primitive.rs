@@ -25,3 +25,13 @@ impl Log for i32 {
         self.to_string()
     }
 }
+
+impl Log for u8 {
+    fn to_bytes(&self) -> Vec<u8> {
+        vec![*self]
+    }
+
+    fn to_log(&self) -> String {
+        format!("0x{self:02X}")
+    }
+}

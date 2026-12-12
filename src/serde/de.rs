@@ -32,6 +32,12 @@ impl State {
         }
         Ok(())
     }
+
+    fn find(&self, id: Id) -> Result<&FieldInfo, Error> {
+        self.metadata
+            .get(&id)
+            .ok_or_else(|| Error::IDNotFound(id.into()))
+    }
 }
 
 pub(crate) fn parse(content: &[u8]) -> Result<File, Error> {

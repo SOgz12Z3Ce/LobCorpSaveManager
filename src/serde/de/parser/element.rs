@@ -1,4 +1,8 @@
+mod boxed_primitive_type_value;
+mod generic_array;
+mod ref_type_object;
 mod runtime_object;
+mod string;
 mod util;
 
 use winnow::Parser;
@@ -11,14 +15,14 @@ use crate::serde::{
 pub(crate) fn element_parser(input: &mut Stream) -> winnow::Result<Element> {
     match leading_element_kind_parser.parse_next(input)? {
         ElementKind::RuntimeObject => runtime_object::parser.parse_next(input),
+        ElementKind::String => string::parser.parse_next(input),
+        ElementKind::GenericArray => generic_array::parser.parse_next(input),
         ElementKind::End => Ok(Element::End),
         ElementKind::Header
         | ElementKind::RefTypeObject
         | ElementKind::UntypedRuntimeObject
         | ElementKind::UntypedExternalObject
         | ElementKind::ExternalObject
-        | ElementKind::String
-        | ElementKind::GenericArray
         | ElementKind::BoxedPrimitiveTypeValue
         | ElementKind::ObjectReference
         | ElementKind::NullValue

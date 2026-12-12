@@ -161,6 +161,9 @@ impl Log for PrimitiveClass {
 // C# runtime class.
 #[derive(Debug, Clone, Copy, Display)]
 pub(crate) enum RuntimeClass {
+    #[strum(to_string = "object")]
+    Object,
+
     #[strum(to_string = "Dictionary<string, object>")]
     Dictinoary,
 
@@ -184,6 +187,9 @@ impl RuntimeClass {
 
     fn full_name(&self) -> Leb128String {
         let name = match self {
+            Self::Object => {
+                todo!()
+            }
             Self::Dictinoary => {
                 "System.Collections.Generic.Dictionary`2[[System.String, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089],[System.Object, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
             }

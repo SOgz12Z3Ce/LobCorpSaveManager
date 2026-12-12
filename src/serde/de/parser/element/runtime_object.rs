@@ -9,9 +9,13 @@ use crate::serde::{
         Stream,
         parser::{
             self,
-            element::util::{
-                count_wrapper, element_kind_wrapper, id_parser, int_wrapper, leb128_string_wrapper,
-                primitive_class_wrapper, runtime_class_wrapper, type_kind_wrapper,
+            element::{
+                boxed_primitive_type_value, string,
+                util::{
+                    count_wrapper, element_kind_wrapper, id_parser, int_wrapper,
+                    leb128_string_wrapper, primitive_class_wrapper, runtime_class_wrapper,
+                    type_kind_wrapper,
+                },
             },
         },
     },
@@ -21,7 +25,7 @@ use crate::serde::{
         leb128_string::Leb128String,
         ty::{
             TypeKind,
-            class::{Class, PrimitiveClass},
+            class::{Class, PrimitiveClass, RuntimeClass},
             value::Value,
         },
     },
@@ -82,10 +86,10 @@ element_kind_wrapper!(field_element_kind_parser("kind": "Runtime type kind of ru
 fn field_class_parser_of<'b>(kind: TypeKind) -> impl Parser<Stream<'b>, Class, ContextError> {
     match kind {
         TypeKind::PrimitiveType => field_primitive_class_parser,
+        TypeKind::String => |_input: &mut Stream| Ok(Class::Primitive(PrimitiveClass::String)),
+        TypeKind::ObjectType => |_input: &mut Stream| Ok(Class::Runtime(RuntimeClass::Object)),
         TypeKind::RuntimeType => field_runtime_class_parser,
-        TypeKind::String
-        | TypeKind::ObjectType
-        | TypeKind::GenericType
+        TypeKind::GenericType
         | TypeKind::ArrayOfObject
         | TypeKind::ArrayOfString
         | TypeKind::ArrayOfPrimitiveType => {
@@ -98,6 +102,7 @@ fn value_parser_of<'b>(class: Class) -> impl Parser<Stream<'b>, Value, ContextEr
     match class {
         Class::Primitive(primitive_class) => match primitive_class {
             PrimitiveClass::Int => int_field_parser,
+            PrimitiveClass::String => runtime_field_parser,
             PrimitiveClass::Bool
             | PrimitiveClass::Byte
             | PrimitiveClass::Char
@@ -112,8 +117,7 @@ fn value_parser_of<'b>(class: Class) -> impl Parser<Stream<'b>, Value, ContextEr
             | PrimitiveClass::UShort
             | PrimitiveClass::UInt
             | PrimitiveClass::ULong
-            | PrimitiveClass::Null
-            | PrimitiveClass::String => {
+            | PrimitiveClass::Null => {
                 unimplemented!("this primitive class was considered to be non-existent in saves")
             }
         },
@@ -126,6 +130,10 @@ fn runtime_field_parser(input: &mut Stream) -> winnow::Result<Value> {
 
     let kind = field_element_kind_parser.parse_next(&mut input)?;
     match kind {
+        ElementKind::String => string::parser.parse_next(&mut input).map(Into::into),
+        ElementKind::BoxedPrimitiveTypeValue => boxed_primitive_type_value::parser
+            .parse_next(&mut input)
+            .map(Into::into),
         ElementKind::ObjectReference => id_parser.parse_next(&mut input).map(Into::into),
         ElementKind::Header
         | ElementKind::RefTypeObject
@@ -133,9 +141,7 @@ fn runtime_field_parser(input: &mut Stream) -> winnow::Result<Value> {
         | ElementKind::UntypedExternalObject
         | ElementKind::RuntimeObject
         | ElementKind::ExternalObject
-        | ElementKind::String
         | ElementKind::GenericArray
-        | ElementKind::BoxedPrimitiveTypeValue
         | ElementKind::NullValue
         | ElementKind::End
         | ElementKind::Assembly

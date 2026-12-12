@@ -1,6 +1,6 @@
 use winnow::{
     Parser,
-    binary::{le_i32, le_u32, u8},
+    binary::{le_f32, le_i32, le_u32, u8},
     error::{ContextError, FromExternalError, ParserError},
     token::take,
 };
@@ -55,13 +55,20 @@ macro_rules! wrapper {
     };
 }
 
+wrapper!(u8_wrapper: u8_parser -> u8);
 wrapper!(element_kind_wrapper: element_kind_parser -> ElementKind);
 wrapper!(type_kind_wrapper: type_kind_parser -> TypeKind);
 wrapper!(primitive_class_wrapper: primitive_class_parser -> Class);
 wrapper!(runtime_class_wrapper: runtime_class_parser -> Class);
 wrapper!(count_wrapper: count_parser -> Count);
 wrapper!(int_wrapper: int_parser -> Value);
+wrapper!(bool_wrapper: bool_parser -> Value);
+wrapper!(float_wrapper: float_parser -> Value);
 wrapper!(leb128_string_wrapper: leb128_string_parser -> Leb128String);
+
+pub(crate) fn u8_parser(input: &mut Stream) -> winnow::Result<u8> {
+    u8.parse_next(input)
+}
 
 pub(crate) fn element_kind_parser(input: &mut Stream) -> winnow::Result<ElementKind> {
     u8.parse_next(input)?
@@ -87,6 +94,19 @@ pub(crate) fn runtime_class_parser(input: &mut Stream) -> winnow::Result<Class> 
 
 pub(crate) fn int_parser(input: &mut Stream) -> winnow::Result<Value> {
     Ok(le_i32.parse_next(input)?.into())
+}
+
+pub(crate) fn bool_parser(input: &mut Stream) -> winnow::Result<Value> {
+    let value = u8.parse_next(input)?;
+    if value != 0 {
+        Ok(Value::Bool(true))
+    } else {
+        Ok(Value::Bool(false))
+    }
+}
+
+pub(crate) fn float_parser(input: &mut Stream) -> winnow::Result<Value> {
+    Ok(le_f32.parse_next(input)?.into())
 }
 
 pub(crate) fn count_parser(input: &mut Stream) -> winnow::Result<Count> {

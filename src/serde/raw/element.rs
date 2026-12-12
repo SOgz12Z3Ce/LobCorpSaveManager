@@ -1,4 +1,5 @@
 use crate::serde::raw::{
+    count::Count,
     id::Id,
     leb128_string::Leb128String,
     ty::{TypeKind, class::Class, value::Value},
@@ -11,7 +12,11 @@ pub(crate) mod kind;
 #[derive(Debug)]
 pub(crate) enum Element {
     // Header,
-    // RefTypeObject,
+    RefTypeObject {
+        id: Id,
+        reference_id: Id,
+        fields: Vec<Field>,
+    },
     // UntypedRuntimeObject,
     // UntypedExternalObject,
     RuntimeObject {
@@ -20,9 +25,18 @@ pub(crate) enum Element {
         fields: Vec<Field>,
     },
     // ExternalObject,
-    // String,
-    // GenericArray,
-    // BoxedPrimitiveTypeValue,
+    String {
+        id: Id,
+        content: Leb128String,
+    },
+    /// Only 1-dimension array implemented.
+    GenericArray {
+        id: Id,
+        length: Count,
+        class: Class,
+        values: Vec<Value>,
+    },
+    BoxedPrimitiveTypeValue(Box<Value>),
     // ObjectReference,
     // NullValue,
     End,
@@ -44,7 +58,7 @@ pub(crate) enum Element {
 pub(crate) struct FieldMeta {
     name: Leb128String,
     kind: TypeKind,
-    class: Class,
+    pub(crate) class: Class,
 }
 
 impl FieldMeta {
