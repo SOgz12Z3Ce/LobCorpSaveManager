@@ -3,7 +3,7 @@ use crate::error::Error;
 use crate::serde::de::log::Log;
 
 // C# i32 count.
-#[derive(Debug)]
+#[derive(Debug, Clone, Copy)]
 pub(crate) struct Count(usize);
 
 impl TryFrom<i32> for Count {
