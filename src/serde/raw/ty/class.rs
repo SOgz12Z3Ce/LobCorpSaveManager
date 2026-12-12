@@ -175,21 +175,26 @@ pub(crate) enum RuntimeClass {
 
     #[strum(to_string = "KeyValuePair<string, object>[]")]
     StringObjectKeyValuePairArray,
+
+    #[strum(to_string = "List<long>")]
+    LongList,
 }
 
 impl RuntimeClass {
-    const ALL: [Self; 5] = [
+    const ALL: [Self; 6] = [
         Self::Object,
         Self::StringObjectDictinoary,
         Self::StringGenericEqualityComparer,
         Self::StringObjectKeyValuePairArray,
         Self::StringObjectKeyValuePair,
+        Self::LongList,
     ];
 
     fn full_name(&self) -> Leb128String {
         let name = match self {
             Self::Object => {
-                todo!()
+                // TODO: We don't know the assembly qualified name of object.
+                ""
             }
             Self::StringObjectDictinoary => {
                 "System.Collections.Generic.Dictionary`2[[System.String, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089],[System.Object, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
@@ -202,6 +207,9 @@ impl RuntimeClass {
             }
             Self::StringObjectKeyValuePairArray => {
                 "System.Collections.Generic.KeyValuePair`2[[System.String, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089],[System.Object, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]][]"
+            }
+            Self::LongList => {
+                "System.Collections.Generic.List`1[[System.Int64, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
             }
         };
         Leb128String::from(name)
