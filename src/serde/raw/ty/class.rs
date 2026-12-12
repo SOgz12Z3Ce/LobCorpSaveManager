@@ -165,7 +165,7 @@ pub(crate) enum RuntimeClass {
     Object,
 
     #[strum(to_string = "Dictionary<string, object>")]
-    Dictinoary,
+    StringObjectDictinoary,
 
     #[strum(to_string = "GenericEqualityComparer<string>")]
     StringGenericEqualityComparer,
@@ -179,7 +179,7 @@ pub(crate) enum RuntimeClass {
 
 impl RuntimeClass {
     const ALL: [Self; 4] = [
-        Self::Dictinoary,
+        Self::StringObjectDictinoary,
         Self::StringGenericEqualityComparer,
         Self::StringObjectKeyValuePairArray,
         Self::StringObjectKeyValuePair,
@@ -190,7 +190,7 @@ impl RuntimeClass {
             Self::Object => {
                 todo!()
             }
-            Self::Dictinoary => {
+            Self::StringObjectDictinoary => {
                 "System.Collections.Generic.Dictionary`2[[System.String, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089],[System.Object, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
             }
             Self::StringGenericEqualityComparer => {
