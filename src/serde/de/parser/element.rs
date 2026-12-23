@@ -1,3 +1,4 @@
+mod array_of_primitive_type;
 mod boxed_primitive_type_value;
 mod generic_array;
 mod object_reference;
@@ -15,13 +16,15 @@ use crate::serde::{
         Stream,
         parser::{
             element::{
+                array_of_primitive_type::array_of_primitive_type,
                 boxed_primitive_type_value::boxed_primitive_type_value,
                 generic_array::generic_array, object_reference::object_reference,
                 ref_type_object::ref_type_object, runtime_object::runtime_object, string::string,
             },
             util::{
                 explained_bool_value, explained_element_kind, explained_float_value, explained_id,
-                explained_int_value, explained_primitive_class, explained_runtime_class,
+                explained_int_value, explained_long_value, explained_primitive_class,
+                explained_runtime_class,
             },
         },
     },
@@ -47,6 +50,7 @@ pub(crate) fn element(input: &mut Stream) -> winnow::Result<Element> {
         ElementKind::BoxedPrimitiveTypeValue => boxed_primitive_type_value,
         ElementKind::ObjectReference => object_reference,
         ElementKind::End => |_input: &mut Stream| Ok(Element::End),
+        ElementKind::ArrayOfPrimitiveType => array_of_primitive_type,
         ElementKind::Header
         | ElementKind::UntypedRuntimeObject
         | ElementKind::UntypedExternalObject
@@ -55,7 +59,6 @@ pub(crate) fn element(input: &mut Stream) -> winnow::Result<Element> {
         | ElementKind::Assembly
         | ElementKind::ArrayFiller8b
         | ElementKind::ArrayFiller32b
-        | ElementKind::ArrayOfPrimitiveType
         | ElementKind::ArrayOfObject
         | ElementKind::ArrayOfString
         | ElementKind::Method
@@ -107,12 +110,14 @@ fn class_parser_of<'b>(kind: TypeKind) -> impl Parser<Stream<'b>, Class, Context
 fn value_parser_of<'b>(class: Class) -> impl Parser<Stream<'b>, Value, ContextError> {
     explained_bool_value!(bool_value("value": "Bool value."));
     explained_int_value!(int_value("value": "Int value."));
+    explained_long_value!(long_value("value": "Long value."));
     explained_float_value!(float_value("value": "Float value."));
 
     match class {
         Class::Primitive(primitive_class) => match primitive_class {
             PrimitiveClass::Bool => bool_value,
             PrimitiveClass::Int => int_value,
+            PrimitiveClass::Long => long_value,
             PrimitiveClass::Float => float_value,
             PrimitiveClass::String => runtime_value,
             PrimitiveClass::Byte
@@ -120,7 +125,6 @@ fn value_parser_of<'b>(class: Class) -> impl Parser<Stream<'b>, Value, ContextEr
             | PrimitiveClass::Decimal
             | PrimitiveClass::Double
             | PrimitiveClass::Short
-            | PrimitiveClass::Long
             | PrimitiveClass::SByte
             | PrimitiveClass::TimeSpan
             | PrimitiveClass::DateTime

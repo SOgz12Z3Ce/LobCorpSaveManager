@@ -1,6 +1,6 @@
 use winnow::{
     Parser,
-    binary::{le_f32, le_i32, le_u32, u8},
+    binary::{le_f32, le_i32, le_i64, le_u32, u8},
     error::{ContextError, FromExternalError, ParserError},
     token::take,
 };
@@ -79,8 +79,9 @@ explained_parser!(explained_type_kind: type_kind_parser -> TypeKind);
 explained_parser!(explained_primitive_class: primitive_class_parser -> Class);
 explained_parser!(explained_runtime_class: runtime_class_parser -> Class);
 explained_parser!(explained_count: count_parser -> Count);
-explained_parser!(explained_int_value: int_parser -> Value);
 explained_parser!(explained_bool_value: bool_parser -> Value);
+explained_parser!(explained_int_value: int_parser -> Value);
+explained_parser!(explained_long_value: long_parser -> Value);
 explained_parser!(explained_float_value: float_parser -> Value);
 explained_parser!(explained_leb128: leb128_string_parser -> Leb128String);
 
@@ -126,10 +127,6 @@ pub(crate) fn count_parser(input: &mut Stream) -> winnow::Result<Count> {
     }
 }
 
-pub(crate) fn int_parser(input: &mut Stream) -> winnow::Result<Value> {
-    Ok(le_i32.parse_next(input)?.into())
-}
-
 pub(crate) fn bool_parser(input: &mut Stream) -> winnow::Result<Value> {
     let value = u8.parse_next(input)?;
     if value != 0 {
@@ -137,6 +134,14 @@ pub(crate) fn bool_parser(input: &mut Stream) -> winnow::Result<Value> {
     } else {
         Ok(Value::Bool(false))
     }
+}
+
+pub(crate) fn int_parser(input: &mut Stream) -> winnow::Result<Value> {
+    Ok(le_i32.parse_next(input)?.into())
+}
+
+pub(crate) fn long_parser(input: &mut Stream) -> winnow::Result<Value> {
+    Ok(le_i64.parse_next(input)?.into())
 }
 
 pub(crate) fn float_parser(input: &mut Stream) -> winnow::Result<Value> {

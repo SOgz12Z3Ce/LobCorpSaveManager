@@ -206,16 +206,20 @@ pub(crate) enum RuntimeClass {
 
     #[strum(to_string = "List<long>")]
     LongList,
+
+    #[strum(to_string = "long[]")]
+    LongArray,
 }
 
 impl RuntimeClass {
-    const ALL: [Self; 6] = [
+    const ALL: [Self; 7] = [
         Self::Object,
         Self::StringObjectDictinoary,
         Self::StringGenericEqualityComparer,
         Self::StringObjectKeyValuePairArray,
         Self::StringObjectKeyValuePair,
         Self::LongList,
+        Self::LongArray,
     ];
 
     fn full_name(&self) -> Leb128String {
@@ -239,6 +243,7 @@ impl RuntimeClass {
             Self::LongList => {
                 "System.Collections.Generic.List`1[[System.Int64, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
             }
+            Self::LongArray => "System.Int64[]",
         };
         Leb128String::from(name)
     }

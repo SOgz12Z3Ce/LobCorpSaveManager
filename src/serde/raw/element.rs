@@ -43,7 +43,11 @@ pub(crate) enum Element {
     // Assembly,
     // ArrayFiller8b,
     // ArrayFiller32b,
-    // ArrayOfPrimitiveType,
+    ArrayOfPrimitiveType {
+        id: Id,
+        class: Class,
+        values: Vec<Value>,
+    },
     // ArrayOfObject,
     // ArrayOfString,
     // Method,
