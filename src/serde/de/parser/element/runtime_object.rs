@@ -25,9 +25,9 @@ use crate::serde::{
 
 pub(crate) fn runtime_object(input: &mut Stream) -> winnow::Result<Element> {
     explained_runtime_class!(class("class": "Runtime object class. LEB128 encoded C# type full name."));
-    explained_count!(field_count("field_count": "Runtime object field count."));
-    explained_leb128!(field_name("field_name": "Runtime object field name. LEB128 encoded string."));
-    explained_type_kind!(field_type_kind("field_kind": "Runtime object field type kind."));
+    explained_count!(field_count("count": "Runtime object field count."));
+    explained_leb128!(field_name("name": "Runtime object field name. LEB128 encoded string."));
+    explained_type_kind!(field_type_kind("kind": "Runtime object field type kind."));
 
     let mut input = parser::prologue(input, "runtime_object");
 
@@ -35,17 +35,29 @@ pub(crate) fn runtime_object(input: &mut Stream) -> winnow::Result<Element> {
     let class = class.parse_next(&mut input)?;
 
     // Fields
-    let count = usize::from(field_count.parse_next(&mut input)?);
-    let names: Vec<Leb128String> = repeat(count, field_name).parse_next(&mut input)?;
-    let kinds: Vec<TypeKind> = repeat(count, field_type_kind).parse_next(&mut input)?;
-    let classes: Vec<Class> = kinds
-        .iter()
-        .map(|kind| class_parser_of(*kind).parse_next(&mut input))
-        .collect::<Result<_, _>>()?;
-    let values: Vec<Value> = classes
-        .iter()
-        .map(|class| value_parser_of(*class).parse_next(&mut input))
-        .collect::<Result<_, _>>()?;
+    let (names, kinds, classes) = {
+        let mut input = parser::prologue(&mut input, "fields");
+
+        let count = usize::from(field_count.parse_next(&mut input)?);
+        let names: Vec<Leb128String> = repeat(count, field_name).parse_next(&mut input)?;
+        let kinds: Vec<TypeKind> = repeat(count, field_type_kind).parse_next(&mut input)?;
+        let classes: Vec<Class> = kinds
+            .iter()
+            .map(|kind| class_parser_of(*kind).parse_next(&mut input))
+            .collect::<Result<_, _>>()?;
+        (names, kinds, classes)
+    };
+
+    // Values
+    let values = {
+        let mut input = parser::prologue(&mut input, "values");
+
+        let values: Vec<Value> = classes
+            .iter()
+            .map(|class| value_parser_of(*class).parse_next(&mut input))
+            .collect::<Result<_, _>>()?;
+        values
+    };
 
     // Fill element fields
     let field_metas: Vec<FieldMeta> = names
