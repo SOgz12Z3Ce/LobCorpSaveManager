@@ -4,7 +4,7 @@ mod parser;
 
 use std::collections::HashMap;
 
-use winnow::{Parser, Stateful, token::rest};
+use winnow::{Parser, Stateful};
 
 #[cfg(feature = "log")]
 use crate::serde::de::log::LogEngine;
