@@ -31,7 +31,7 @@ pub(crate) fn id_parser(input: &mut Stream) -> winnow::Result<Id> {
     )
 }
 
-macro_rules! wrapper {
+macro_rules! explained {
     ($name:ident: $parser:ident -> $result:ty) => {
         macro_rules! $name {
             ($func:ident($stage:literal: $explaination:literal)) => {
@@ -55,16 +55,17 @@ macro_rules! wrapper {
     };
 }
 
-wrapper!(u8_wrapper: u8_parser -> u8);
-wrapper!(element_kind_wrapper: element_kind_parser -> ElementKind);
-wrapper!(type_kind_wrapper: type_kind_parser -> TypeKind);
-wrapper!(primitive_class_wrapper: primitive_class_parser -> Class);
-wrapper!(runtime_class_wrapper: runtime_class_parser -> Class);
-wrapper!(count_wrapper: count_parser -> Count);
-wrapper!(int_wrapper: int_parser -> Value);
-wrapper!(bool_wrapper: bool_parser -> Value);
-wrapper!(float_wrapper: float_parser -> Value);
-wrapper!(leb128_string_wrapper: leb128_string_parser -> Leb128String);
+explained!(explained_u8: u8_parser -> u8);
+
+explained!(explained_element_kind: element_kind_parser -> ElementKind);
+explained!(explained_type_kind: type_kind_parser -> TypeKind);
+explained!(explained_primitive_class: primitive_class_parser -> Class);
+explained!(explained_runtime_class: runtime_class_parser -> Class);
+explained!(explained_count: count_parser -> Count);
+explained!(explained_int_value: int_parser -> Value);
+explained!(explained_bool_value: bool_parser -> Value);
+explained!(explained_float_value: float_parser -> Value);
+explained!(explained_leb128: leb128_string_parser -> Leb128String);
 
 pub(crate) fn u8_parser(input: &mut Stream) -> winnow::Result<u8> {
     u8.parse_next(input)

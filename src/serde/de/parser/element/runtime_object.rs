@@ -12,9 +12,9 @@ use crate::serde::{
             element::{
                 boxed_primitive_type_value, string,
                 util::{
-                    count_wrapper, element_kind_wrapper, id_parser, int_wrapper,
-                    leb128_string_wrapper, primitive_class_wrapper, runtime_class_wrapper,
-                    type_kind_wrapper,
+                    explained_count, explained_element_kind, explained_int_value, explained_leb128,
+                    explained_primitive_class, explained_runtime_class, explained_type_kind,
+                    id_parser,
                 },
             },
         },
@@ -74,14 +74,14 @@ pub(crate) fn parser(input: &mut Stream) -> winnow::Result<Element> {
     Ok(Element::RuntimeObject { id, class, fields })
 }
 
-runtime_class_wrapper!(class_parser("class": "Runtime object class. LEB128 encoded C# type full name."));
-count_wrapper!(field_count_parser("field_count": "Runtime object field count."));
-leb128_string_wrapper!(field_name_parser("field_name": "Runtime object field name. LEB128 encoded string."));
-type_kind_wrapper!(field_type_kind_parser("field_kind": "Runtime object field type kind."));
-runtime_class_wrapper!(field_runtime_class_parser("field_class": "Runtime object field class. This is a runtime class. LEB128 encoded C# type full name."));
-primitive_class_wrapper!(field_primitive_class_parser("field_class": "Runtime object field class. This is a primitive class."));
-int_wrapper!(int_field_parser("field_value": "Runtime object int field value."));
-element_kind_wrapper!(field_element_kind_parser("kind": "Runtime type kind of runtime object field."));
+explained_runtime_class!(class_parser("class": "Runtime object class. LEB128 encoded C# type full name."));
+explained_count!(field_count_parser("field_count": "Runtime object field count."));
+explained_leb128!(field_name_parser("field_name": "Runtime object field name. LEB128 encoded string."));
+explained_type_kind!(field_type_kind_parser("field_kind": "Runtime object field type kind."));
+explained_runtime_class!(field_runtime_class_parser("field_class": "Runtime object field class. This is a runtime class. LEB128 encoded C# type full name."));
+explained_primitive_class!(field_primitive_class_parser("field_class": "Runtime object field class. This is a primitive class."));
+explained_int_value!(int_field_parser("field_value": "Runtime object int field value."));
+explained_element_kind!(field_element_kind_parser("kind": "Runtime type kind of runtime object field."));
 
 fn field_class_parser_of<'b>(kind: TypeKind) -> impl Parser<Stream<'b>, Class, ContextError> {
     match kind {

@@ -4,7 +4,8 @@ use crate::serde::{
     de::{
         Stream,
         parser::element::util::{
-            bool_wrapper, float_wrapper, int_wrapper, primitive_class_wrapper,
+            explained_bool_value, explained_float_value, explained_int_value,
+            explained_primitive_class,
         },
     },
     raw::{
@@ -23,10 +24,10 @@ pub(crate) fn parser(input: &mut Stream) -> winnow::Result<Element> {
     Ok(Element::BoxedPrimitiveTypeValue(Box::new(value)))
 }
 
-primitive_class_wrapper!(class_parser("class": "The boxed primitive class."));
-int_wrapper!(int_value_parser("value": "The boxed int value."));
-bool_wrapper!(bool_value_parser("value": "The boxed bool value."));
-float_wrapper!(float_value_parser("value": "The boxed float value."));
+explained_primitive_class!(class_parser("class": "The boxed primitive class."));
+explained_int_value!(int_value_parser("value": "The boxed int value."));
+explained_bool_value!(bool_value_parser("value": "The boxed bool value."));
+explained_float_value!(float_value_parser("value": "The boxed float value."));
 
 fn value_parser_of<'b>(class: Class) -> impl Parser<Stream<'b>, Value, ContextError> {
     match class {

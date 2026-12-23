@@ -8,7 +8,7 @@ mod util;
 use winnow::Parser;
 
 use crate::serde::{
-    de::{Stream, parser::element::util::element_kind_wrapper},
+    de::{Stream, parser::element::util::explained_element_kind},
     raw::element::{Element, kind::ElementKind},
 };
 
@@ -42,4 +42,4 @@ pub(crate) fn element_parser(input: &mut Stream) -> winnow::Result<Element> {
     }
 }
 
-element_kind_wrapper!(leading_element_kind_parser("kind": "Element kind. Every element is leaded with this tag."));
+explained_element_kind!(leading_element_kind_parser("kind": "Element kind. Every element is leaded with this tag."));

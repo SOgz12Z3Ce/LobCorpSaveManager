@@ -14,8 +14,8 @@ use crate::{
                 element::{
                     ref_type_object, runtime_object,
                     util::{
-                        count_wrapper, element_kind_wrapper, id_parser, runtime_class_wrapper,
-                        type_kind_wrapper, u8_wrapper,
+                        explained_count, explained_element_kind, explained_runtime_class,
+                        explained_type_kind, explained_u8, id_parser,
                     },
                 },
             },
@@ -61,12 +61,12 @@ pub(crate) fn parser(input: &mut Stream) -> winnow::Result<Element> {
     })
 }
 
-u8_wrapper!(overview_parser("overview": "Overview byte. If the array has array members, then it's '0x01'. Otherwise, if the array is a 1-dimension array, then it's '0x00'. Otherwise, it's '0x02'. This is not so useful so it is unused."));
-count_wrapper!(rank_parser("rank": "Generic array rank. Also known as count of dimensions."));
-count_wrapper!(size_parser("size": "Generic array dimension size."));
-type_kind_wrapper!(member_type_kind_parser("member_type_kind": "Generic array member type kind."));
-runtime_class_wrapper!(member_runtime_class_parser("member_class": "Generic array member class. This is a runtime class. LEB128 encoded C# type full name."));
-element_kind_wrapper!(member_element_kind_parser("kind": "Runtime type kind of generic array member."));
+explained_u8!(overview_parser("overview": "Overview byte. If the array has array members, then it's '0x01'. Otherwise, if the array is a 1-dimension array, then it's '0x00'. Otherwise, it's '0x02'. This is not so useful so it is unused."));
+explained_count!(rank_parser("rank": "Generic array rank. Also known as count of dimensions."));
+explained_count!(size_parser("size": "Generic array dimension size."));
+explained_type_kind!(member_type_kind_parser("member_type_kind": "Generic array member type kind."));
+explained_runtime_class!(member_runtime_class_parser("member_class": "Generic array member class. This is a runtime class. LEB128 encoded C# type full name."));
+explained_element_kind!(member_element_kind_parser("kind": "Runtime type kind of generic array member."));
 
 fn member_class_parser_of<'b>(kind: TypeKind) -> impl Parser<Stream<'b>, Class, ContextError> {
     match kind {

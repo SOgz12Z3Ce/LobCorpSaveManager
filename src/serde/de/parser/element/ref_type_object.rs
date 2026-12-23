@@ -10,7 +10,7 @@ use crate::serde::{
             self,
             element::{
                 boxed_primitive_type_value, string,
-                util::{element_kind_wrapper, id_parser, int_wrapper},
+                util::{explained_element_kind, explained_int_value, id_parser},
             },
         },
     },
@@ -49,8 +49,8 @@ pub(crate) fn parser(input: &mut Stream) -> winnow::Result<Element> {
     })
 }
 
-int_wrapper!(int_field_parser("field_value": "Runtime object int field value."));
-element_kind_wrapper!(field_element_kind_parser("kind": "Runtime type kind of runtime object field."));
+explained_int_value!(int_field_parser("field_value": "Runtime object int field value."));
+explained_element_kind!(field_element_kind_parser("kind": "Runtime type kind of runtime object field."));
 
 fn value_parser_of<'b>(class: Class) -> impl Parser<Stream<'b>, Value, ContextError> {
     match class {

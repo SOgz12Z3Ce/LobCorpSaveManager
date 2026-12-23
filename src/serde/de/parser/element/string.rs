@@ -3,7 +3,7 @@ use winnow::Parser;
 use crate::serde::{
     de::{
         Stream,
-        parser::element::util::{id_parser, leb128_string_wrapper},
+        parser::element::util::{explained_leb128, id_parser},
     },
     raw::{element::Element, leb128_string::Leb128String},
 };
@@ -15,4 +15,4 @@ pub(crate) fn parser(input: &mut Stream) -> winnow::Result<Element> {
     Ok(Element::String { id, content })
 }
 
-leb128_string_wrapper!(content_parser("content": "String content."));
+explained_leb128!(content_parser("content": "String content."));
