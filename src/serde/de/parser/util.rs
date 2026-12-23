@@ -32,6 +32,17 @@ pub(crate) fn id_parser(input: &mut Stream) -> winnow::Result<Id> {
 }
 
 macro_rules! explained {
+    ($input:ident, $parser:expr => $explaination:literal) => {
+        crate::serde::de::parser::explain(
+            &mut $input,
+            move |$input| $parser.parse_next($input),
+            $explaination,
+        )
+    };
+}
+pub(crate) use explained;
+
+macro_rules! explained_parser {
     ($name:ident: $parser:ident -> $result:ty) => {
         macro_rules! $name {
             ($func:ident($stage:literal: $explaination:literal)) => {
@@ -39,31 +50,24 @@ macro_rules! explained {
                     input: &'a mut crate::serde::de::Stream<'b>,
                 ) -> winnow::Result<$result> {
                     let mut input = crate::serde::de::parser::prologue(input, $stage);
-
-                    crate::serde::de::parser::explain(
-                        &mut input,
-                        move |input| crate::serde::de::parser::util::$parser.parse_next(input),
-                        $explaination,
-                    )
+                    crate::serde::de::parser::util::explained!(input, crate::serde::de::parser::util::$parser => $explaination)
                 }
             };
         }
-
         pub(crate) use $name;
     };
 }
 
-explained!(explained_u8: u8_parser -> u8);
-
-explained!(explained_element_kind: element_kind_parser -> ElementKind);
-explained!(explained_type_kind: type_kind_parser -> TypeKind);
-explained!(explained_primitive_class: primitive_class_parser -> Class);
-explained!(explained_runtime_class: runtime_class_parser -> Class);
-explained!(explained_count: count_parser -> Count);
-explained!(explained_int_value: int_parser -> Value);
-explained!(explained_bool_value: bool_parser -> Value);
-explained!(explained_float_value: float_parser -> Value);
-explained!(explained_leb128: leb128_string_parser -> Leb128String);
+explained_parser!(explained_u8: u8_parser -> u8);
+explained_parser!(explained_element_kind: element_kind_parser -> ElementKind);
+explained_parser!(explained_type_kind: type_kind_parser -> TypeKind);
+explained_parser!(explained_primitive_class: primitive_class_parser -> Class);
+explained_parser!(explained_runtime_class: runtime_class_parser -> Class);
+explained_parser!(explained_count: count_parser -> Count);
+explained_parser!(explained_int_value: int_parser -> Value);
+explained_parser!(explained_bool_value: bool_parser -> Value);
+explained_parser!(explained_float_value: float_parser -> Value);
+explained_parser!(explained_leb128: leb128_string_parser -> Leb128String);
 
 pub(crate) fn u8_parser(input: &mut Stream) -> winnow::Result<u8> {
     u8.parse_next(input)
