@@ -204,6 +204,18 @@ pub(crate) enum RuntimeClass {
     #[strum(to_string = "KeyValuePair<string, object>[]")]
     StringObjectKeyValuePairArray,
 
+    #[strum(to_string = "Dictionary<long, Dictionary<string, object>>")]
+    LongStringObjectDictionaryDictionary,
+
+    #[strum(to_string = "GenericEqualityComparer<long>")]
+    LongGenericEqualityComparer,
+
+    #[strum(to_string = "KeyValuePair<long, Dictionary<string, object>>")]
+    LongStringObjectDictionaryKeyValuePair,
+
+    #[strum(to_string = "KeyValuePair<long, Dictionary<string, object>>[]")]
+    LongStringObjectDictionaryKeyValuePairArray,
+
     #[strum(to_string = "List<long>")]
     LongList,
 
@@ -212,12 +224,16 @@ pub(crate) enum RuntimeClass {
 }
 
 impl RuntimeClass {
-    const ALL: [Self; 7] = [
+    const ALL: [Self; 11] = [
         Self::Object,
         Self::StringObjectDictinoary,
         Self::StringGenericEqualityComparer,
         Self::StringObjectKeyValuePairArray,
         Self::StringObjectKeyValuePair,
+        Self::LongStringObjectDictionaryDictionary,
+        Self::LongGenericEqualityComparer,
+        Self::LongStringObjectDictionaryKeyValuePair,
+        Self::LongStringObjectDictionaryKeyValuePairArray,
         Self::LongList,
         Self::LongArray,
     ];
@@ -239,6 +255,18 @@ impl RuntimeClass {
             }
             Self::StringObjectKeyValuePairArray => {
                 "System.Collections.Generic.KeyValuePair`2[[System.String, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089],[System.Object, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]][]"
+            }
+            Self::LongStringObjectDictionaryDictionary => {
+                "System.Collections.Generic.Dictionary`2[[System.Int64, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089],[System.Collections.Generic.Dictionary`2[[System.String, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089],[System.Object, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]], mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
+            }
+            Self::LongGenericEqualityComparer => {
+                "System.Collections.Generic.GenericEqualityComparer`1[[System.Int64, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
+            }
+            Self::LongStringObjectDictionaryKeyValuePair => {
+                "System.Collections.Generic.KeyValuePair`2[[System.Int64, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089],[System.Collections.Generic.Dictionary`2[[System.String, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089],[System.Object, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]], mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
+            }
+            Self::LongStringObjectDictionaryKeyValuePairArray => {
+                "System.Collections.Generic.KeyValuePair`2[[System.Int64, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089],[System.Collections.Generic.Dictionary`2[[System.String, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089],[System.Object, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]], mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]][]"
             }
             Self::LongList => {
                 "System.Collections.Generic.List`1[[System.Int64, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
