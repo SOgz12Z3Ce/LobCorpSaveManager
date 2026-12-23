@@ -41,4 +41,4 @@ pub(crate) fn element_parser(input: &mut Stream) -> winnow::Result<Element> {
     }
 }
 
-explained_element_kind!(leading_element_kind_parser("kind": "Element kind. Every element is leaded with this tag."));
+explained_element_kind!(leading_element_kind_parser("kind": "Element kind. Every element is with this leading tag."));
