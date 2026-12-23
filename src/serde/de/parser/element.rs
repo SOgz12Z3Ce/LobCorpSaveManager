@@ -52,5 +52,5 @@ pub(crate) fn element(input: &mut Stream) -> winnow::Result<Element> {
     }
 }
 
-explained_element_kind!(leading_element_kind("kind": "Element kind. Every element is with this leading tag."));
+explained_element_kind!(leading_element_kind("kind": "Element kind. Every element has this leading tag."));
 explained_id!(element_id("id": "Element ID. IDs are beginning with 1 and consecutive. In C#, IDs are processed as i64, written as i32 and read as u32. So IDs should be in [1, 2147483647]."));
