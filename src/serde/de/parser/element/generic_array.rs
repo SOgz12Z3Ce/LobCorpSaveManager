@@ -30,7 +30,7 @@ use crate::{
     },
 };
 
-pub(crate) fn parser(input: &mut Stream) -> winnow::Result<Element> {
+pub(crate) fn generic_array(input: &mut Stream) -> winnow::Result<Element> {
     let mut input = parser::prologue(input, "generic_array");
 
     let id = element_id.parse_next(&mut input)?;
@@ -114,7 +114,7 @@ fn runtime_field_parser(input: &mut Stream) -> winnow::Result<Value> {
     let kind = member_element_kind_parser.parse_next(&mut input)?;
     match kind {
         ElementKind::RefTypeObject => ref_type_object::parser,
-        ElementKind::RuntimeObject => runtime_object::parser,
+        ElementKind::RuntimeObject => runtime_object::runtime_object,
         ElementKind::Header
         | ElementKind::UntypedRuntimeObject
         | ElementKind::UntypedExternalObject

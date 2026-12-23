@@ -11,7 +11,7 @@ use crate::serde::de::log::LogEngine;
 use crate::{
     error::Error,
     serde::{
-        de::parser::parser,
+        de::parser::file,
         raw::{File, element::field::FieldInfo, id::Id},
     },
 };
@@ -46,7 +46,7 @@ pub(crate) fn parse(content: &[u8]) -> Result<File, Error> {
         input: content,
         state: State::default(),
     };
-    let (file, rest) = (parser, rest).parse(input)?;
+    let (file, rest) = (file, rest).parse(input)?;
     if !rest.is_empty() {
         let rest_len = rest.len();
         eprintln!(

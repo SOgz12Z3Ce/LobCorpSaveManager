@@ -28,7 +28,7 @@ use crate::serde::{
     },
 };
 
-pub(crate) fn parser(input: &mut Stream) -> winnow::Result<Element> {
+pub(crate) fn runtime_object(input: &mut Stream) -> winnow::Result<Element> {
     let mut input = parser::prologue(input, "runtime_object");
 
     let id = element_id.parse_next(&mut input)?;
@@ -127,7 +127,7 @@ fn runtime_field_parser(input: &mut Stream) -> winnow::Result<Value> {
 
     let kind = field_element_kind_parser.parse_next(&mut input)?;
     match kind {
-        ElementKind::String => string::parser.parse_next(&mut input).map(Into::into),
+        ElementKind::String => string::string.parse_next(&mut input).map(Into::into),
         ElementKind::BoxedPrimitiveTypeValue => boxed_primitive_type_value::parser
             .parse_next(&mut input)
             .map(Into::into),

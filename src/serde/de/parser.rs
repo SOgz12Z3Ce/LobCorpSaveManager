@@ -1,19 +1,18 @@
 mod element;
-mod top;
 mod util;
 
 use std::{mem::DropGuard, ops::DerefMut};
 
-use winnow::Parser;
+use winnow::{Parser, binary::le_i32, token::literal};
 
 #[cfg(feature = "log")]
 use crate::serde::de::log::Log;
 use crate::serde::{
     de::{
         Stream,
-        parser::top::{elements_parser, magic_parser},
+        parser::{self, element::element, util::explained},
     },
-    raw::File,
+    raw::{File, element::Element},
 };
 
 fn prologue<'a, 'b>(
@@ -55,11 +54,36 @@ where
     Ok(value)
 }
 
-pub(crate) fn parser(input: &mut Stream) -> winnow::Result<File> {
+pub(crate) fn file(input: &mut Stream) -> winnow::Result<File> {
     let mut input = prologue(input, "main");
 
-    magic_parser.parse_next(&mut input)?;
-    let elements = elements_parser.parse_next(&mut input)?;
+    magic.parse_next(&mut input)?;
+    let elements = elements.parse_next(&mut input)?;
 
     Ok(File::new(elements))
+}
+
+fn magic(input: &mut Stream) -> winnow::Result<()> {
+    let mut input = parser::prologue(input, "magic");
+
+    explained!(input, literal(0x00) => "Magic number. Byte '0x00' at offset '0h'.")?;
+    explained!(input, le_i32.verify(|i| *i == 1) => "Magic number. Little endian 32-bit signed '1' at offset '1h'.")?;
+    explained!(input, le_i32.verify(|i| *i == -1) => "Flag for having a header. Little endian 32-bit signed '2' for having a header, '-1' for not. Saves never have any header.")?;
+    explained!(input, le_i32.verify(|i| *i == 0) => "Magic number. Little endian 32-bit signed '0' at offset 'Dh'.")?;
+
+    Ok(())
+}
+
+fn elements(input: &mut Stream) -> winnow::Result<Vec<Element>> {
+    let mut input = parser::prologue(input, "elements");
+
+    let mut elements = Vec::new();
+    loop {
+        let element = element.parse_next(&mut input)?;
+        if matches!(element, Element::End) {
+            elements.push(element);
+            return Ok(elements);
+        }
+        elements.push(element);
+    }
 }

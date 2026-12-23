@@ -9,7 +9,12 @@ use winnow::Parser;
 use crate::serde::{
     de::{
         Stream,
-        parser::util::{explained_element_kind, explained_id},
+        parser::{
+            element::{
+                generic_array::generic_array, runtime_object::runtime_object, string::string,
+            },
+            util::{explained_element_kind, explained_id},
+        },
     },
     raw::{
         element::{Element, kind::ElementKind},
@@ -17,11 +22,11 @@ use crate::serde::{
     },
 };
 
-pub(crate) fn element_parser(input: &mut Stream) -> winnow::Result<Element> {
+pub(crate) fn element(input: &mut Stream) -> winnow::Result<Element> {
     match leading_element_kind.parse_next(input)? {
-        ElementKind::RuntimeObject => runtime_object::parser.parse_next(input),
-        ElementKind::String => string::parser.parse_next(input),
-        ElementKind::GenericArray => generic_array::parser.parse_next(input),
+        ElementKind::RuntimeObject => runtime_object.parse_next(input),
+        ElementKind::String => string.parse_next(input),
+        ElementKind::GenericArray => generic_array.parse_next(input),
         ElementKind::End => Ok(Element::End),
         ElementKind::Header
         | ElementKind::RefTypeObject

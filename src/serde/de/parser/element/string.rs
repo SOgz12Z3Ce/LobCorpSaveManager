@@ -8,7 +8,7 @@ use crate::serde::{
     raw::{element::Element, leb128_string::Leb128String},
 };
 
-pub(crate) fn parser(input: &mut Stream) -> winnow::Result<Element> {
+pub(crate) fn string(input: &mut Stream) -> winnow::Result<Element> {
     let id = element_id.parse_next(input)?;
     let content = content_parser.parse_next(input)?;
 
