@@ -6,7 +6,7 @@ use winnow::{
 };
 
 use crate::serde::{
-    de::{Stream, parser},
+    de::Stream,
     raw::{
         count::Count,
         element::kind::ElementKind,
@@ -15,21 +15,6 @@ use crate::serde::{
         ty::{TypeKind, class::Class, value::Value},
     },
 };
-
-pub(crate) fn id_parser(input: &mut Stream) -> winnow::Result<Id> {
-    let mut input = parser::prologue(input, "id");
-
-    parser::explain(
-        &mut input,
-        move |input| {
-            le_u32
-                .parse_next(input)?
-                .try_into()
-                .map_err(|error| ContextError::from_external_error(input, error))
-        },
-        "Object ID. ID is starting from 1 and consecutive. In C#, ID is processed as i64, written as i32 and read as u32. So ID should be in [1, 2147483647].",
-    )
-}
 
 macro_rules! explained {
     ($input:ident, $parser:expr => $explaination:literal) => {
@@ -59,6 +44,7 @@ macro_rules! explained_parser {
 }
 
 explained_parser!(explained_u8: u8_parser -> u8);
+explained_parser!(explained_id: id_parser -> Id);
 explained_parser!(explained_element_kind: element_kind_parser -> ElementKind);
 explained_parser!(explained_type_kind: type_kind_parser -> TypeKind);
 explained_parser!(explained_primitive_class: primitive_class_parser -> Class);
@@ -71,6 +57,13 @@ explained_parser!(explained_leb128: leb128_string_parser -> Leb128String);
 
 pub(crate) fn u8_parser(input: &mut Stream) -> winnow::Result<u8> {
     u8.parse_next(input)
+}
+
+pub(crate) fn id_parser(input: &mut Stream) -> winnow::Result<Id> {
+    le_u32
+        .parse_next(input)?
+        .try_into()
+        .map_err(|error| ContextError::from_external_error(input, error))
 }
 
 pub(crate) fn element_kind_parser(input: &mut Stream) -> winnow::Result<ElementKind> {

@@ -11,10 +11,10 @@ use crate::{
             Stream,
             parser::{
                 self,
-                element::{ref_type_object, runtime_object},
+                element::{element_id, ref_type_object, runtime_object},
                 util::{
                     explained_count, explained_element_kind, explained_runtime_class,
-                    explained_type_kind, explained_u8, id_parser,
+                    explained_type_kind, explained_u8,
                 },
             },
         },
@@ -33,7 +33,7 @@ use crate::{
 pub(crate) fn parser(input: &mut Stream) -> winnow::Result<Element> {
     let mut input = parser::prologue(input, "generic_array");
 
-    let id = id_parser.parse_next(&mut input)?;
+    let id = element_id.parse_next(&mut input)?;
     overview_parser.parse_next(&mut input)?;
     let rank = rank_parser.parse_next(&mut input)?;
     if usize::from(rank) != 1 {

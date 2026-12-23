@@ -8,8 +8,8 @@ use crate::serde::{
         Stream,
         parser::{
             self,
-            element::{boxed_primitive_type_value, string},
-            util::{explained_element_kind, explained_int_value, id_parser},
+            element::{boxed_primitive_type_value, element_id, string},
+            util::{explained_element_kind, explained_int_value},
         },
     },
     raw::{
@@ -24,8 +24,8 @@ use crate::serde::{
 pub(crate) fn parser(input: &mut Stream) -> winnow::Result<Element> {
     let mut input = parser::prologue(input, "runtime_object");
 
-    let id = id_parser.parse_next(&mut input)?;
-    let reference_id = id_parser.parse_next(&mut input)?;
+    let id = element_id.parse_next(&mut input)?;
+    let reference_id = element_id.parse_next(&mut input)?;
     let field_info = input
         .state
         .find(reference_id)
@@ -86,7 +86,7 @@ fn runtime_field_parser(input: &mut Stream) -> winnow::Result<Value> {
         ElementKind::BoxedPrimitiveTypeValue => boxed_primitive_type_value::parser
             .parse_next(&mut input)
             .map(Into::into),
-        ElementKind::ObjectReference => id_parser.parse_next(&mut input).map(Into::into),
+        ElementKind::ObjectReference => element_id.parse_next(&mut input).map(Into::into),
         ElementKind::Header
         | ElementKind::RefTypeObject
         | ElementKind::UntypedRuntimeObject

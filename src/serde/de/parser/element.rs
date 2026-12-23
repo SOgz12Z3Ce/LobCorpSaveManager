@@ -7,12 +7,18 @@ mod string;
 use winnow::Parser;
 
 use crate::serde::{
-    de::{Stream, parser::util::explained_element_kind},
-    raw::element::{Element, kind::ElementKind},
+    de::{
+        Stream,
+        parser::util::{explained_element_kind, explained_id},
+    },
+    raw::{
+        element::{Element, kind::ElementKind},
+        id::Id,
+    },
 };
 
 pub(crate) fn element_parser(input: &mut Stream) -> winnow::Result<Element> {
-    match leading_element_kind_parser.parse_next(input)? {
+    match leading_element_kind.parse_next(input)? {
         ElementKind::RuntimeObject => runtime_object::parser.parse_next(input),
         ElementKind::String => string::parser.parse_next(input),
         ElementKind::GenericArray => generic_array::parser.parse_next(input),
@@ -41,4 +47,5 @@ pub(crate) fn element_parser(input: &mut Stream) -> winnow::Result<Element> {
     }
 }
 
-explained_element_kind!(leading_element_kind_parser("kind": "Element kind. Every element is with this leading tag."));
+explained_element_kind!(leading_element_kind("kind": "Element kind. Every element is with this leading tag."));
+explained_id!(element_id("id": "Element ID. IDs are beginning with 1 and consecutive. In C#, IDs are processed as i64, written as i32 and read as u32. So IDs should be in [1, 2147483647]."));
