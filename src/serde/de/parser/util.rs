@@ -88,6 +88,15 @@ pub(crate) fn runtime_class_parser(input: &mut Stream) -> winnow::Result<Class> 
     Class::runtime(name).map_err(|error| ContextError::from_external_error(input, error))
 }
 
+pub(crate) fn count_parser(input: &mut Stream) -> winnow::Result<Count> {
+    let count = le_i32.parse_next(input)?;
+    if count < 0 {
+        Err(ContextError::from_input(input))
+    } else {
+        Count::try_from(count).map_err(|error| ContextError::from_external_error(input, error))
+    }
+}
+
 pub(crate) fn int_parser(input: &mut Stream) -> winnow::Result<Value> {
     Ok(le_i32.parse_next(input)?.into())
 }
@@ -103,15 +112,6 @@ pub(crate) fn bool_parser(input: &mut Stream) -> winnow::Result<Value> {
 
 pub(crate) fn float_parser(input: &mut Stream) -> winnow::Result<Value> {
     Ok(le_f32.parse_next(input)?.into())
-}
-
-pub(crate) fn count_parser(input: &mut Stream) -> winnow::Result<Count> {
-    let count = le_i32.parse_next(input)?;
-    if count < 0 {
-        Err(ContextError::from_input(input))
-    } else {
-        Count::try_from(count).map_err(|error| ContextError::from_external_error(input, error))
-    }
 }
 
 pub(crate) fn leb128_string_parser(input: &mut Stream) -> winnow::Result<Leb128String> {
