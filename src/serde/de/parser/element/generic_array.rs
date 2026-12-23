@@ -11,12 +11,10 @@ use crate::{
             Stream,
             parser::{
                 self,
-                element::{
-                    ref_type_object, runtime_object,
-                    util::{
-                        explained_count, explained_element_kind, explained_runtime_class,
-                        explained_type_kind, explained_u8, id_parser,
-                    },
+                element::{ref_type_object, runtime_object},
+                util::{
+                    explained_count, explained_element_kind, explained_runtime_class,
+                    explained_type_kind, explained_u8, id_parser,
                 },
             },
         },

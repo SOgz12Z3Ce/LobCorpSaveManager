@@ -3,12 +3,11 @@ mod generic_array;
 mod ref_type_object;
 mod runtime_object;
 mod string;
-mod util;
 
 use winnow::Parser;
 
 use crate::serde::{
-    de::{Stream, parser::element::util::explained_element_kind},
+    de::{Stream, parser::util::explained_element_kind},
     raw::element::{Element, kind::ElementKind},
 };
 

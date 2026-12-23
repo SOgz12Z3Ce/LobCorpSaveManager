@@ -3,7 +3,7 @@ use winnow::{Parser, error::ContextError};
 use crate::serde::{
     de::{
         Stream,
-        parser::element::util::{
+        parser::util::{
             explained_bool_value, explained_float_value, explained_int_value,
             explained_primitive_class,
         },

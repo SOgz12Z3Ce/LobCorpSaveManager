@@ -9,13 +9,10 @@ use crate::serde::{
         Stream,
         parser::{
             self,
-            element::{
-                boxed_primitive_type_value, string,
-                util::{
-                    explained_count, explained_element_kind, explained_int_value, explained_leb128,
-                    explained_primitive_class, explained_runtime_class, explained_type_kind,
-                    id_parser,
-                },
+            element::{boxed_primitive_type_value, string},
+            util::{
+                explained_count, explained_element_kind, explained_int_value, explained_leb128,
+                explained_primitive_class, explained_runtime_class, explained_type_kind, id_parser,
             },
         },
     },

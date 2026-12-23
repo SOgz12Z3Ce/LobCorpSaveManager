@@ -1,5 +1,6 @@
 mod element;
 mod top;
+mod util;
 
 use std::{mem::DropGuard, ops::DerefMut};
 

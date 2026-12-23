@@ -42,9 +42,7 @@ macro_rules! explained {
 
                     crate::serde::de::parser::explain(
                         &mut input,
-                        move |input| {
-                            crate::serde::de::parser::element::util::$parser.parse_next(input)
-                        },
+                        move |input| crate::serde::de::parser::util::$parser.parse_next(input),
                         $explaination,
                     )
                 }

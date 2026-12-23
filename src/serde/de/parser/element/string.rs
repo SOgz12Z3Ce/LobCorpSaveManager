@@ -3,7 +3,7 @@ use winnow::Parser;
 use crate::serde::{
     de::{
         Stream,
-        parser::element::util::{explained_leb128, id_parser},
+        parser::util::{explained_leb128, id_parser},
     },
     raw::{element::Element, leb128_string::Leb128String},
 };

@@ -8,10 +8,8 @@ use crate::serde::{
         Stream,
         parser::{
             self,
-            element::{
-                boxed_primitive_type_value, string,
-                util::{explained_element_kind, explained_int_value, id_parser},
-            },
+            element::{boxed_primitive_type_value, string},
+            util::{explained_element_kind, explained_int_value, id_parser},
         },
     },
     raw::{
