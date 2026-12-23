@@ -5,6 +5,8 @@ use winnow::{
     token::take,
 };
 
+#[cfg(feature = "log")]
+use crate::serde::de::log::Log;
 use crate::serde::{
     de::Stream,
     raw::{
@@ -16,9 +18,36 @@ use crate::serde::{
     },
 };
 
+#[cfg(feature = "log")]
+pub(crate) fn explain<'b, F, O>(
+    input: &mut Stream<'b>,
+    process: F,
+    explaination: &'static str,
+) -> winnow::Result<O>
+where
+    F: FnOnce(&mut Stream<'b>) -> winnow::Result<O>,
+    O: Log,
+{
+    let value = process(input)?;
+    input.state.log_engine.log(&value, explaination);
+    Ok(value)
+}
+
+#[cfg(not(feature = "log"))]
+pub(crate) fn explain<'b, F, O>(
+    input: &mut Stream<'b>,
+    process: F,
+    _explaination: &'static str,
+) -> winnow::Result<O>
+where
+    F: FnOnce(&mut Stream<'b>) -> winnow::Result<O>,
+{
+    process(input)
+}
+
 macro_rules! explained {
     ($input:ident, $parser:expr => $explaination:literal) => {
-        crate::serde::de::parser::explain(
+        crate::serde::de::parser::util::explain(
             &mut $input,
             move |$input| $parser.parse_next($input),
             $explaination,

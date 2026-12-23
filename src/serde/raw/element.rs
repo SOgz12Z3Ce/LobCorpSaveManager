@@ -37,7 +37,7 @@ pub(crate) enum Element {
         values: Vec<Value>,
     },
     BoxedPrimitiveTypeValue(Box<Value>),
-    // ObjectReference,
+    ObjectReference(Id),
     // NullValue,
     End,
     // Assembly,
