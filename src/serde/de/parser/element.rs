@@ -5,7 +5,10 @@ mod ref_type_object;
 mod runtime_object;
 mod string;
 
-use winnow::{Parser, error::ContextError};
+use winnow::{
+    Parser,
+    error::{ContextError, FromExternalError},
+};
 
 use crate::serde::{
     de::{
@@ -76,6 +79,7 @@ fn runtime_value(input: &mut Stream) -> winnow::Result<Value> {
 
 fn class_parser_of<'b>(kind: TypeKind) -> impl Parser<Stream<'b>, Class, ContextError> {
     explained_primitive_class!(primitive_class("class": "Primitive class."));
+    explained_primitive_class!(member_primitive_class("member_class": "The primitive class of the array."));
     explained_runtime_class!(runtime_class("class": "Runtime class. LEB128 encoded C# type full name."));
 
     match kind {
@@ -83,10 +87,18 @@ fn class_parser_of<'b>(kind: TypeKind) -> impl Parser<Stream<'b>, Class, Context
         TypeKind::String => |_input: &mut Stream| Ok(Class::Primitive(PrimitiveClass::String)),
         TypeKind::ObjectType => |_input: &mut Stream| Ok(Class::Runtime(RuntimeClass::Object)),
         TypeKind::RuntimeType => runtime_class,
-        TypeKind::GenericType
-        | TypeKind::ArrayOfObject
-        | TypeKind::ArrayOfString
-        | TypeKind::ArrayOfPrimitiveType => {
+        TypeKind::ArrayOfPrimitiveType => |input: &mut Stream| {
+            let class = match member_primitive_class.parse_next(input)? {
+                Class::Primitive(primitive_class) => primitive_class,
+                Class::Runtime(_) => unreachable!(),
+            };
+            let name = class
+                .full_name()
+                .map_err(|error| ContextError::from_external_error(input, error))?;
+            Class::runtime(format!("{name}[]").into())
+                .map_err(|error| ContextError::from_external_error(input, error))
+        },
+        TypeKind::GenericType | TypeKind::ArrayOfObject | TypeKind::ArrayOfString => {
             unimplemented!("this type kind was considered to be non-existent in saves")
         }
     }

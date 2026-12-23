@@ -38,6 +38,9 @@ pub(crate) enum Error {
 
     #[error("field information for id '{0}' not found")]
     IDNotFound(u32),
+
+    #[error("cannot get full name of null")]
+    NoFullNameForNull,
 }
 
 impl<I> From<ParseError<I, ContextError>> for Error {

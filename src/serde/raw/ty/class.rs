@@ -94,6 +94,10 @@ pub(crate) enum PrimitiveClass {
     #[strum(to_string = "ulong")]
     ULong,
 
+    /// However, BinaryCommon..cctor() @06002AE8 shows that this is NOT null
+    /// type. Instead, this is a null literal member in an array of Type.
+    ///
+    /// If this type is actually used, it will crash.
     #[strum(to_string = "null")]
     Null,
 
@@ -155,6 +159,30 @@ impl Log for PrimitiveClass {
 
     fn to_log(&self) -> String {
         self.to_string()
+    }
+}
+
+impl PrimitiveClass {
+    pub(crate) fn full_name(&self) -> Result<&'static str, Error> {
+        match self {
+            PrimitiveClass::Bool => Ok("System.Boolean"),
+            PrimitiveClass::Byte => Ok("System.Byte"),
+            PrimitiveClass::Char => Ok("System.Char"),
+            PrimitiveClass::Decimal => Ok("System.Decimal"),
+            PrimitiveClass::Double => Ok("System.Double"),
+            PrimitiveClass::Short => Ok("System.Int16"),
+            PrimitiveClass::Int => Ok("System.Int32"),
+            PrimitiveClass::Long => Ok("System.Int64"),
+            PrimitiveClass::SByte => Ok("System.SByte"),
+            PrimitiveClass::Float => Ok("System.Single"),
+            PrimitiveClass::TimeSpan => Ok("System.TimeSpan"),
+            PrimitiveClass::DateTime => Ok("System.DateTime"),
+            PrimitiveClass::UShort => Ok("System.UInt16"),
+            PrimitiveClass::UInt => Ok("System.UInt32"),
+            PrimitiveClass::ULong => Ok("System.UInt64"),
+            PrimitiveClass::Null => Err(Error::NoFullNameForNull),
+            PrimitiveClass::String => Ok("System.String"),
+        }
     }
 }
 
