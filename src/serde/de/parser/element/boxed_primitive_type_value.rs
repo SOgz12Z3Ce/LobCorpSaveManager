@@ -19,7 +19,7 @@ pub(crate) fn boxed_primitive_type_value(input: &mut Stream) -> winnow::Result<E
     let value = {
         let mut input = parser::prologue(&mut input, "value");
 
-        let value = value_parser_of(class).parse_next(&mut input)?;
+        let value = value_parser_of(&class).parse_next(&mut input)?;
         value
     };
 

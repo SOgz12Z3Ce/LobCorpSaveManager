@@ -30,7 +30,7 @@ pub(crate) fn array_of_primitive_type(input: &mut Stream) -> winnow::Result<Elem
     let values = {
         let mut input = parser::prologue(&mut input, "values");
 
-        let values: Vec<Value> = repeat(count, value_parser_of(class)).parse_next(&mut input)?;
+        let values: Vec<Value> = repeat(count, value_parser_of(&class)).parse_next(&mut input)?;
         values
     };
 

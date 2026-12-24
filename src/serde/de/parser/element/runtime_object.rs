@@ -54,7 +54,7 @@ pub(crate) fn runtime_object(input: &mut Stream) -> winnow::Result<Element> {
 
         let values: Vec<Value> = classes
             .iter()
-            .map(|class| value_parser_of(*class).parse_next(&mut input))
+            .map(|class| value_parser_of(class).parse_next(&mut input))
             .collect::<Result<_, _>>()?;
         values
     };

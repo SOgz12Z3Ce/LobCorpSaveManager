@@ -7,10 +7,7 @@ mod ref_type_object;
 mod runtime_object;
 mod string;
 
-use winnow::{
-    Parser,
-    error::{ContextError, FromExternalError},
-};
+use winnow::{Parser, error::ContextError};
 
 use crate::serde::{
     de::{
@@ -91,24 +88,19 @@ fn class_parser_of<'b>(kind: TypeKind) -> impl Parser<Stream<'b>, Class, Context
         TypeKind::String => |_input: &mut Stream| Ok(Class::Primitive(PrimitiveClass::String)),
         TypeKind::ObjectType => |_input: &mut Stream| Ok(Class::Runtime(RuntimeClass::Object)),
         TypeKind::RuntimeType => runtime_class,
-        TypeKind::ArrayOfPrimitiveType => |input: &mut Stream| {
-            let class = match member_primitive_class.parse_next(input)? {
-                Class::Primitive(primitive_class) => primitive_class,
+        TypeKind::ArrayOfPrimitiveType => {
+            |input: &mut Stream| match member_primitive_class.parse_next(input)? {
+                Class::Primitive(primitive_class) => Ok(primitive_class.array().into()),
                 Class::Runtime(_) => unreachable!(),
-            };
-            let name = class
-                .full_name()
-                .map_err(|error| ContextError::from_external_error(input, error))?;
-            Class::runtime(format!("{name}[]").into())
-                .map_err(|error| ContextError::from_external_error(input, error))
-        },
+            }
+        }
         TypeKind::GenericType | TypeKind::ArrayOfObject | TypeKind::ArrayOfString => {
             unimplemented!("this type kind was considered to be non-existent in saves")
         }
     }
 }
 
-fn value_parser_of<'b>(class: Class) -> impl Parser<Stream<'b>, Value, ContextError> {
+fn value_parser_of<'b>(class: &Class) -> impl Parser<Stream<'b>, Value, ContextError> {
     explained_bool_value!(bool_value("value": "Bool value."));
     explained_int_value!(int_value("value": "Int value."));
     explained_long_value!(long_value("value": "Long value."));
@@ -131,8 +123,7 @@ fn value_parser_of<'b>(class: Class) -> impl Parser<Stream<'b>, Value, ContextEr
             | PrimitiveClass::DateTime
             | PrimitiveClass::UShort
             | PrimitiveClass::UInt
-            | PrimitiveClass::ULong
-            | PrimitiveClass::Null => {
+            | PrimitiveClass::ULong => {
                 unimplemented!("this primitive class was considered to be non-existent in saves")
             }
         },

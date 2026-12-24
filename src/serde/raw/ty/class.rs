@@ -1,15 +1,60 @@
+mod parser;
+
+use std::fmt::Display;
+
 use strum_macros::Display;
+use winnow::Parser;
 
 #[cfg(feature = "log")]
 use crate::serde::de::log::Log;
-use crate::{error::Error, serde::raw::leb128_string::Leb128String};
+use crate::{
+    error::Error,
+    serde::raw::{leb128_string::Leb128String, ty::class::parser::runtime_class},
+};
 
 // C# class.
-#[allow(unused)] // TODO: It will be used someday.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 pub(crate) enum Class {
     Primitive(PrimitiveClass),
     Runtime(RuntimeClass),
+}
+
+impl From<PrimitiveClass> for Class {
+    fn from(value: PrimitiveClass) -> Self {
+        Self::Primitive(value)
+    }
+}
+
+impl From<RuntimeClass> for Class {
+    fn from(value: RuntimeClass) -> Self {
+        Self::Runtime(value)
+    }
+}
+
+impl Display for Class {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Primitive(primitive_class) => write!(f, "{primitive_class}"),
+            Self::Runtime(runtime_class) => write!(f, "{runtime_class}"),
+        }
+    }
+}
+
+#[cfg(feature = "log")]
+impl Log for Class {
+    fn to_bytes(&self) -> Vec<u8> {
+        match self {
+            Self::Primitive(primitive_class) => primitive_class.to_bytes(),
+            Self::Runtime(runtime_class) => runtime_class.to_bytes(),
+        }
+    }
+
+    fn to_log(&self) -> String {
+        match self {
+            Self::Primitive(primitive_class) => primitive_class.to_log(),
+            Self::Runtime(runtime_class) => runtime_class.to_log(),
+        }
+    }
 }
 
 impl Class {
@@ -19,25 +64,15 @@ impl Class {
     }
 
     pub(crate) fn runtime(name: Leb128String) -> Result<Self, Error> {
-        let class = RuntimeClass::try_from_full_name(&name)
+        let class = RuntimeClass::try_parse_full_name(&name)
             .map_err(|_| Error::InvalidRuntimeClass(name.into()))?;
         Ok(Self::Runtime(class))
     }
-}
 
-#[cfg(feature = "log")]
-impl Log for Class {
-    fn to_bytes(&self) -> Vec<u8> {
+    pub(crate) fn full_name(&self) -> String {
         match self {
-            Class::Primitive(primitive_class) => primitive_class.to_bytes(),
-            Class::Runtime(runtime_class) => runtime_class.to_bytes(),
-        }
-    }
-
-    fn to_log(&self) -> String {
-        match self {
-            Class::Primitive(primitive_class) => primitive_class.to_log(),
-            Class::Runtime(runtime_class) => runtime_class.to_log(),
+            Self::Primitive(primitive_class) => primitive_class.full_name().into(),
+            Self::Runtime(runtime_class) => runtime_class.full_name(),
         }
     }
 }
@@ -94,13 +129,9 @@ pub(crate) enum PrimitiveClass {
     #[strum(to_string = "ulong")]
     ULong,
 
-    /// However, BinaryCommon..cctor() @06002AE8 shows that this is NOT null
-    /// type. Instead, this is a null literal member in an array of Type.
-    ///
-    /// If this type is actually used, it will crash.
-    #[strum(to_string = "null")]
-    Null,
-
+    //
+    // The 17th primitive type is null.
+    //
     #[strum(to_string = "string")]
     String,
 }
@@ -126,7 +157,6 @@ impl TryFrom<u8> for PrimitiveClass {
             14 => Ok(Self::UShort),
             15 => Ok(Self::UInt),
             16 => Ok(Self::ULong),
-            17 => Ok(Self::Null),
             18 => Ok(Self::String),
             _ => Err(Self::Error::InvalidPrimitiveClass(value)),
         }
@@ -152,7 +182,6 @@ impl Log for PrimitiveClass {
             Self::UShort => vec![0x0E],
             Self::UInt => vec![0x0F],
             Self::ULong => vec![0x10],
-            Self::Null => vec![0x11],
             Self::String => vec![0x12],
         }
     }
@@ -163,136 +192,133 @@ impl Log for PrimitiveClass {
 }
 
 impl PrimitiveClass {
-    pub(crate) fn full_name(&self) -> Result<&'static str, Error> {
+    pub(crate) fn full_name(&self) -> &'static str {
         match self {
-            PrimitiveClass::Bool => Ok("System.Boolean"),
-            PrimitiveClass::Byte => Ok("System.Byte"),
-            PrimitiveClass::Char => Ok("System.Char"),
-            PrimitiveClass::Decimal => Ok("System.Decimal"),
-            PrimitiveClass::Double => Ok("System.Double"),
-            PrimitiveClass::Short => Ok("System.Int16"),
-            PrimitiveClass::Int => Ok("System.Int32"),
-            PrimitiveClass::Long => Ok("System.Int64"),
-            PrimitiveClass::SByte => Ok("System.SByte"),
-            PrimitiveClass::Float => Ok("System.Single"),
-            PrimitiveClass::TimeSpan => Ok("System.TimeSpan"),
-            PrimitiveClass::DateTime => Ok("System.DateTime"),
-            PrimitiveClass::UShort => Ok("System.UInt16"),
-            PrimitiveClass::UInt => Ok("System.UInt32"),
-            PrimitiveClass::ULong => Ok("System.UInt64"),
-            PrimitiveClass::Null => Err(Error::NoFullNameForNull),
-            PrimitiveClass::String => Ok("System.String"),
+            Self::Bool => {
+                "System.Boolean, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+            }
+            Self::Byte => {
+                "System.Byte, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+            }
+            Self::Char => {
+                "System.Char, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+            }
+            Self::Decimal => {
+                "System.Decimal, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+            }
+            Self::Double => {
+                "System.Double, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+            }
+            Self::Short => {
+                "System.Int16, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+            }
+            Self::Int => {
+                "System.Int32, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+            }
+            Self::Long => {
+                "System.Int64, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+            }
+            Self::SByte => {
+                "System.SByte, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+            }
+            Self::Float => {
+                "System.Single, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+            }
+            Self::TimeSpan => {
+                "System.TimeSpan, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+            }
+            Self::DateTime => {
+                "System.DateTime, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+            }
+            Self::UShort => {
+                "System.UInt16, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+            }
+            Self::UInt => {
+                "System.UInt32, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+            }
+            Self::ULong => {
+                "System.UInt64, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+            }
+            Self::String => {
+                "System.String, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+            }
         }
+    }
+
+    pub(crate) fn array(&self) -> RuntimeClass {
+        RuntimeClass::Array(Box::new(Class::Primitive(self.clone())))
     }
 }
 
 // C# runtime class.
-#[derive(Debug, Clone, Copy, Display)]
+#[derive(Debug, Clone)]
 pub(crate) enum RuntimeClass {
-    #[strum(to_string = "object")]
     Object,
-
-    #[strum(to_string = "Dictionary<string, object>")]
-    StringObjectDictinoary,
-
-    #[strum(to_string = "GenericEqualityComparer<string>")]
-    StringGenericEqualityComparer,
-
-    #[strum(to_string = "KeyValuePair<string, object>")]
-    StringObjectKeyValuePair,
-
-    #[strum(to_string = "KeyValuePair<string, object>[]")]
-    StringObjectKeyValuePairArray,
-
-    #[strum(to_string = "Dictionary<long, Dictionary<string, object>>")]
-    LongStringObjectDictionaryDictionary,
-
-    #[strum(to_string = "GenericEqualityComparer<long>")]
-    LongGenericEqualityComparer,
-
-    #[strum(to_string = "KeyValuePair<long, Dictionary<string, object>>")]
-    LongStringObjectDictionaryKeyValuePair,
-
-    #[strum(to_string = "KeyValuePair<long, Dictionary<string, object>>[]")]
-    LongStringObjectDictionaryKeyValuePairArray,
-
-    #[strum(to_string = "List<long>")]
-    LongList,
-
-    #[strum(to_string = "long[]")]
-    LongArray,
+    Dictionary(Box<Class>, Box<Class>),
+    GenericEqualityComparer(Box<Class>),
+    KeyValuePair(Box<Class>, Box<Class>),
+    List(Box<Class>),
+    Array(Box<Class>),
 }
 
-impl RuntimeClass {
-    const ALL: [Self; 11] = [
-        Self::Object,
-        Self::StringObjectDictinoary,
-        Self::StringGenericEqualityComparer,
-        Self::StringObjectKeyValuePairArray,
-        Self::StringObjectKeyValuePair,
-        Self::LongStringObjectDictionaryDictionary,
-        Self::LongGenericEqualityComparer,
-        Self::LongStringObjectDictionaryKeyValuePair,
-        Self::LongStringObjectDictionaryKeyValuePairArray,
-        Self::LongList,
-        Self::LongArray,
-    ];
-
-    fn full_name(&self) -> Leb128String {
-        let name = match self {
-            Self::Object => {
-                // TODO: We don't know the assembly qualified name of object.
-                ""
-            }
-            Self::StringObjectDictinoary => {
-                "System.Collections.Generic.Dictionary`2[[System.String, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089],[System.Object, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
-            }
-            Self::StringGenericEqualityComparer => {
-                "System.Collections.Generic.GenericEqualityComparer`1[[System.String, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
-            }
-            Self::StringObjectKeyValuePair => {
-                "System.Collections.Generic.KeyValuePair`2[[System.String, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089],[System.Object, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
-            }
-            Self::StringObjectKeyValuePairArray => {
-                "System.Collections.Generic.KeyValuePair`2[[System.String, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089],[System.Object, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]][]"
-            }
-            Self::LongStringObjectDictionaryDictionary => {
-                "System.Collections.Generic.Dictionary`2[[System.Int64, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089],[System.Collections.Generic.Dictionary`2[[System.String, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089],[System.Object, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]], mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
-            }
-            Self::LongGenericEqualityComparer => {
-                "System.Collections.Generic.GenericEqualityComparer`1[[System.Int64, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
-            }
-            Self::LongStringObjectDictionaryKeyValuePair => {
-                "System.Collections.Generic.KeyValuePair`2[[System.Int64, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089],[System.Collections.Generic.Dictionary`2[[System.String, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089],[System.Object, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]], mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
-            }
-            Self::LongStringObjectDictionaryKeyValuePairArray => {
-                "System.Collections.Generic.KeyValuePair`2[[System.Int64, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089],[System.Collections.Generic.Dictionary`2[[System.String, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089],[System.Object, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]], mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]][]"
-            }
-            Self::LongList => {
-                "System.Collections.Generic.List`1[[System.Int64, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
-            }
-            Self::LongArray => "System.Int64[]",
-        };
-        Leb128String::from(name)
-    }
-
-    fn try_from_full_name(full_name: &Leb128String) -> Result<Self, Error> {
-        for class in Self::ALL {
-            if class.full_name() == *full_name {
-                return Ok(class);
-            }
+impl Display for RuntimeClass {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Object => write!(f, "object"),
+            Self::Dictionary(key, value) => write!(f, "Dictionary<{key}, {value}>"),
+            Self::GenericEqualityComparer(class) => write!(f, "GenericEqualityComparer<{class}>"),
+            Self::KeyValuePair(key, value) => write!(f, "KeyValuePair<{key}, {value}>"),
+            Self::List(class) => write!(f, "List<{class}>"),
+            Self::Array(class) => write!(f, "{class}[]"),
         }
-        Err(Error::InvalidRuntimeClass(full_name.clone().into()))
     }
 }
 
 #[cfg(feature = "log")]
 impl Log for RuntimeClass {
     fn to_bytes(&self) -> Vec<u8> {
-        self.full_name().to_bytes()
+        self.full_name().into_bytes()
     }
 
     fn to_log(&self) -> String {
         self.to_string()
+    }
+}
+
+impl RuntimeClass {
+    fn full_name(&self) -> String {
+        match self {
+            Self::Object => String::from("System.Object"),
+            Self::Dictionary(key, value) => {
+                let key = key.full_name();
+                let value = value.full_name();
+                format!("System.Collections.Generic.Dictionary`2[[{key}],[{value}]]")
+            }
+            Self::GenericEqualityComparer(class) => {
+                let class = class.full_name();
+                format!("System.Collections.Generic.GenericEqualityComparer`1[[{class}]]")
+            }
+            Self::KeyValuePair(key, value) => {
+                let key = key.full_name();
+                let value = value.full_name();
+                format!("System.Collections.Generic.KeyValuePair`2[[{key}],[{value}]]")
+            }
+            Self::List(class) => {
+                let class = class.full_name();
+                format!("System.Collections.Generic.List`1[[{class}]]")
+            }
+            Self::Array(class) => {
+                let class = class.full_name();
+                format!("{class}[]")
+            }
+        }
+    }
+
+    fn try_parse_full_name(full_name: &Leb128String) -> Result<Self, Error> {
+        let full_name = String::from(full_name.clone());
+        match runtime_class.parse(&full_name) {
+            Ok(class) => Ok(class),
+            Err(_) => Err(Error::InvalidRuntimeClass(full_name)),
+        }
     }
 }

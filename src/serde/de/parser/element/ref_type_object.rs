@@ -37,8 +37,7 @@ pub(crate) fn ref_type_object(input: &mut Stream) -> winnow::Result<Element> {
 
         let mut buffer = Vec::new();
         for field_meta in field_info.0 {
-            let class = field_meta.class;
-            let value = value_parser_of(class).parse_next(&mut input)?;
+            let value = value_parser_of(&field_meta.class).parse_next(&mut input)?;
             buffer.push(Field::new(field_meta, value));
         }
         buffer

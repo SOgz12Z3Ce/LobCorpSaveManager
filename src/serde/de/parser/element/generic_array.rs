@@ -57,7 +57,7 @@ pub(crate) fn generic_array(input: &mut Stream) -> winnow::Result<Element> {
             let mut input = parser::prologue(&mut input, "values");
 
             let values: Vec<Value> =
-                repeat(usize::from(length), value_parser_of(class)).parse_next(&mut input)?;
+                repeat(usize::from(length), value_parser_of(&class)).parse_next(&mut input)?;
             values
         };
         (class, values)
