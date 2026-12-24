@@ -11,10 +11,6 @@ use crate::serde::raw::ty::class::{
 };
 
 pub(crate) fn runtime_class(input: &mut &str) -> winnow::Result<RuntimeClass> {
-    // if class.parse_peek(input).is_err() {
-    //     class.parse_next(input);
-    //     todo!()
-    // }
     match class.parse_next(input)? {
         Class::Primitive(_) => Err(ContextError::from_input(input)),
         Class::Runtime(runtime_class) => Ok(runtime_class),
