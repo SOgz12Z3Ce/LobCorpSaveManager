@@ -3,7 +3,7 @@ use winnow::{
     ascii::digit1,
     combinator::alt,
     error::{ContextError, FromExternalError, ParserError},
-    token::{literal, one_of, take_while},
+    token::{literal, take_while},
 };
 
 use crate::serde::raw::ty::class::{

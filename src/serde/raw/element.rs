@@ -1,12 +1,13 @@
+pub(crate) mod field;
+pub(crate) mod kind;
+
 use crate::serde::raw::{
     count::Count,
     id::Id,
     leb128_string::Leb128String,
     ty::{TypeKind, class::Class, value::Value},
+    u8_size::U8Size,
 };
-
-pub(crate) mod field;
-pub(crate) mod kind;
 
 #[allow(unused)] // TODO: It will be used someday.
 #[derive(Debug)]
@@ -38,13 +39,15 @@ pub(crate) enum Element {
     },
     BoxedPrimitiveTypeValue(Box<Value>),
     ObjectReference(Id),
-    // NullValue,
+    NullValue,
     End,
     Assembly {
         id: Id,
         name: Leb128String,
     },
-    // ArrayFiller8b,
+    ArrayFiller8b {
+        length: U8Size,
+    },
     // ArrayFiller32b,
     ArrayOfPrimitiveType {
         id: Id,

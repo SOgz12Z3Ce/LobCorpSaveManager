@@ -35,3 +35,13 @@ impl Log for u8 {
         format!("0x{self:02X}")
     }
 }
+
+impl Log for usize {
+    fn to_bytes(&self) -> Vec<u8> {
+        self.to_le_bytes().to_vec()
+    }
+
+    fn to_log(&self) -> String {
+        format!("{self}")
+    }
+}

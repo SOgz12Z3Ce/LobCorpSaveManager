@@ -3,6 +3,7 @@ pub(crate) mod element;
 pub(crate) mod id;
 pub(crate) mod leb128_string;
 pub(crate) mod ty;
+pub(crate) mod u8_size;
 
 use std::fmt::Display;
 
