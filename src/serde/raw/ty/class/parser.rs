@@ -6,7 +6,9 @@ use winnow::{
     token::{literal, one_of, take_while},
 };
 
-use crate::serde::raw::ty::class::{Class, PrimitiveClass, RuntimeClass};
+use crate::serde::raw::ty::class::{
+    ASSEMBLY_CSHARP, Class, MSCORLIB, PrimitiveClass, RuntimeClass,
+};
 
 pub(crate) fn runtime_class(input: &mut &str) -> winnow::Result<RuntimeClass> {
     // if class.parse_peek(input).is_err() {
@@ -109,11 +111,7 @@ fn identifier<'b>(input: &mut &'b str) -> winnow::Result<(&'b str, Option<usize>
 fn parameter<'b>(input: &mut &'b str) -> winnow::Result<Class> {
     literal('[').parse_next(input)?;
     let class = class.parse_next(input)?;
-    alt((
-        literal(", mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"),
-        literal(", Assembly-CSharp, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"),
-    ))
-    .parse_next(input)?;
+    alt((literal(MSCORLIB), literal(ASSEMBLY_CSHARP))).parse_next(input)?;
     literal(']').parse_next(input)?;
     Ok(class)
 }

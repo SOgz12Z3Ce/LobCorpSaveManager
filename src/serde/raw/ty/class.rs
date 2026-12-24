@@ -12,6 +12,11 @@ use crate::{
     serde::raw::{leb128_string::Leb128String, ty::class::parser::runtime_class},
 };
 
+static MSCORLIB: &'static str =
+    ", mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089";
+static ASSEMBLY_CSHARP: &'static str =
+    ", Assembly-CSharp, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null";
+
 // C# class.
 #[derive(Debug, Clone)]
 pub(crate) enum Class {
@@ -64,15 +69,22 @@ impl Class {
     }
 
     pub(crate) fn runtime(name: Leb128String) -> Result<Self, Error> {
-        let class = RuntimeClass::try_parse_full_name(&name)
-            .map_err(|_| Error::InvalidRuntimeClass(name.into()))?;
+        let class =
+            RuntimeClass::try_parse(&name).map_err(|_| Error::InvalidRuntimeClass(name.into()))?;
         Ok(Self::Runtime(class))
     }
 
-    pub(crate) fn full_name(&self) -> String {
+    fn full_name(&self) -> String {
         match self {
             Self::Primitive(primitive_class) => primitive_class.full_name().into(),
             Self::Runtime(runtime_class) => runtime_class.full_name(),
+        }
+    }
+
+    fn fully_qualified_name(&self) -> String {
+        match self {
+            Self::Primitive(primitive_class) => primitive_class.fully_qualified_name(),
+            Self::Runtime(runtime_class) => runtime_class.fully_qualified_name(),
         }
     }
 }
@@ -192,57 +204,48 @@ impl Log for PrimitiveClass {
 }
 
 impl PrimitiveClass {
-    pub(crate) fn full_name(&self) -> &'static str {
+    fn full_name(&self) -> &'static str {
         match self {
-            Self::Bool => {
-                "System.Boolean, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
-            }
-            Self::Byte => {
-                "System.Byte, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
-            }
-            Self::Char => {
-                "System.Char, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
-            }
-            Self::Decimal => {
-                "System.Decimal, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
-            }
-            Self::Double => {
-                "System.Double, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
-            }
-            Self::Short => {
-                "System.Int16, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
-            }
-            Self::Int => {
-                "System.Int32, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
-            }
-            Self::Long => {
-                "System.Int64, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
-            }
-            Self::SByte => {
-                "System.SByte, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
-            }
-            Self::Float => {
-                "System.Single, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
-            }
-            Self::TimeSpan => {
-                "System.TimeSpan, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
-            }
-            Self::DateTime => {
-                "System.DateTime, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
-            }
-            Self::UShort => {
-                "System.UInt16, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
-            }
-            Self::UInt => {
-                "System.UInt32, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
-            }
-            Self::ULong => {
-                "System.UInt64, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
-            }
-            Self::String => {
-                "System.String, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
-            }
+            Self::Bool => "System.Boolean",
+            Self::Byte => "System.Byte",
+            Self::Char => "System.Char",
+            Self::Decimal => "System.Decimal",
+            Self::Double => "System.Double",
+            Self::Short => "System.Int16",
+            Self::Int => "System.Int32",
+            Self::Long => "System.Int64",
+            Self::SByte => "System.SByte",
+            Self::Float => "System.Single",
+            Self::TimeSpan => "System.TimeSpan",
+            Self::DateTime => "System.DateTime",
+            Self::UShort => "System.UInt16",
+            Self::UInt => "System.UInt32",
+            Self::ULong => "System.UInt64",
+            Self::String => "System.String",
         }
+    }
+
+    fn fully_qualified_name(&self) -> String {
+        let full_name = self.full_name();
+        let addition = match self {
+            Self::Bool => todo!(),
+            Self::Byte
+            | Self::Char
+            | Self::Decimal
+            | Self::Double
+            | Self::Short
+            | Self::Int
+            | Self::Long
+            | Self::SByte
+            | Self::Float
+            | Self::TimeSpan
+            | Self::DateTime
+            | Self::UShort
+            | Self::UInt
+            | Self::ULong
+            | Self::String => MSCORLIB,
+        };
+        format!("{full_name}{addition}")
     }
 
     pub(crate) fn array(&self) -> RuntimeClass {
@@ -277,11 +280,11 @@ impl Display for RuntimeClass {
 #[cfg(feature = "log")]
 impl Log for RuntimeClass {
     fn to_bytes(&self) -> Vec<u8> {
-        self.full_name().into_bytes()
+        Leb128String::from(self.full_name()).to_bytes()
     }
 
     fn to_log(&self) -> String {
-        self.to_string()
+        format!("{}({})", self.to_string(), self.full_name())
     }
 }
 
@@ -290,21 +293,21 @@ impl RuntimeClass {
         match self {
             Self::Object => String::from("System.Object"),
             Self::Dictionary(key, value) => {
-                let key = key.full_name();
-                let value = value.full_name();
+                let key = key.fully_qualified_name();
+                let value = value.fully_qualified_name();
                 format!("System.Collections.Generic.Dictionary`2[[{key}],[{value}]]")
             }
             Self::GenericEqualityComparer(class) => {
-                let class = class.full_name();
+                let class = class.fully_qualified_name();
                 format!("System.Collections.Generic.GenericEqualityComparer`1[[{class}]]")
             }
             Self::KeyValuePair(key, value) => {
-                let key = key.full_name();
-                let value = value.full_name();
+                let key = key.fully_qualified_name();
+                let value = value.fully_qualified_name();
                 format!("System.Collections.Generic.KeyValuePair`2[[{key}],[{value}]]")
             }
             Self::List(class) => {
-                let class = class.full_name();
+                let class = class.fully_qualified_name();
                 format!("System.Collections.Generic.List`1[[{class}]]")
             }
             Self::Array(class) => {
@@ -314,7 +317,23 @@ impl RuntimeClass {
         }
     }
 
-    fn try_parse_full_name(full_name: &Leb128String) -> Result<Self, Error> {
+    fn fully_qualified_name(&self) -> String {
+        const MSCORLIB: &'static str =
+            ", mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089";
+
+        let full_name = self.full_name();
+        let addition = match self {
+            Self::Object
+            | Self::Dictionary(_, _)
+            | Self::GenericEqualityComparer(_)
+            | Self::KeyValuePair(_, _)
+            | Self::List(_)
+            | Self::Array(_) => MSCORLIB,
+        };
+        format!("{full_name}{addition}")
+    }
+
+    fn try_parse(full_name: &Leb128String) -> Result<Self, Error> {
         let full_name = String::from(full_name.clone());
         match runtime_class.parse(&full_name) {
             Ok(class) => Ok(class),
