@@ -40,7 +40,10 @@ pub(crate) enum Element {
     ObjectReference(Id),
     // NullValue,
     End,
-    // Assembly,
+    Assembly {
+        id: Id,
+        name: Leb128String,
+    },
     // ArrayFiller8b,
     // ArrayFiller32b,
     ArrayOfPrimitiveType {

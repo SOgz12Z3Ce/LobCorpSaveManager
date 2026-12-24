@@ -1,4 +1,5 @@
 mod array_of_primitive_type;
+mod assembly;
 mod boxed_primitive_type_value;
 mod generic_array;
 mod object_reference;
@@ -16,7 +17,7 @@ use crate::serde::{
         Stream,
         parser::{
             element::{
-                array_of_primitive_type::array_of_primitive_type,
+                array_of_primitive_type::array_of_primitive_type, assembly::assembly,
                 boxed_primitive_type_value::boxed_primitive_type_value,
                 generic_array::generic_array, object_reference::object_reference,
                 ref_type_object::ref_type_object, runtime_object::runtime_object, string::string,
@@ -50,13 +51,13 @@ pub(crate) fn element(input: &mut Stream) -> winnow::Result<Element> {
         ElementKind::BoxedPrimitiveTypeValue => boxed_primitive_type_value,
         ElementKind::ObjectReference => object_reference,
         ElementKind::End => |_input: &mut Stream| Ok(Element::End),
+        ElementKind::Assembly => assembly,
         ElementKind::ArrayOfPrimitiveType => array_of_primitive_type,
         ElementKind::Header
         | ElementKind::UntypedRuntimeObject
         | ElementKind::UntypedExternalObject
         | ElementKind::ExternalObject
         | ElementKind::NullValue
-        | ElementKind::Assembly
         | ElementKind::ArrayFiller8b
         | ElementKind::ArrayFiller32b
         | ElementKind::ArrayOfObject
