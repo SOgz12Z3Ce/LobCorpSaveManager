@@ -284,7 +284,7 @@ impl Log for RuntimeClass {
     }
 
     fn to_log(&self) -> String {
-        format!("{}({})", self.to_string(), self.full_name())
+        self.to_string()
     }
 }
 
